@@ -65,15 +65,22 @@ figcaption a{color:var(--mute)}
 .row{display:flex;gap:8px}
 .next input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
 .next input:focus{border-color:var(--accent)}
-.tabs{display:flex;gap:4px;margin:16px 0 4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:10px;margin:16px 0 4px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{font:inherit;font-size:14px;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tab{font:inherit;font-size:14px;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+.refresh{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:8px;padding:8px 6px;margin-left:auto;cursor:pointer;white-space:nowrap}
+.refresh:hover:not(:disabled){color:var(--ink)}
+.refresh:disabled{opacity:.45;cursor:default}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pill{font:inherit;font-size:14px;line-height:1.3;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.ideas{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.ideas:empty{display:none}
+.pill{font:inherit;font-size:14px;line-height:1.3;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
 .pill:hover:not(:disabled){border-color:var(--accent);background:var(--bg)}
 .pill:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
+@media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -117,8 +124,12 @@ figcaption a{color:var(--mute)}
         <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
         <button class="btn" id="send">Send</button>
       </div>
-      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tabbar">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <button class="refresh" id="refresh" type="button">↻ Refresh ideas</button>
+      </div>
       <div class="pills" id="pills"></div>
+      <p class="ideas" id="ideas" aria-live="polite"></p>
     </section>
   </main>
 </div>
@@ -129,31 +140,12 @@ figcaption a{color:var(--mute)}
   var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room"];
   var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
 
-  /* [label, instruction sent to the narrator] */
-  var BEGIN = [
-    ["Begin right at the earliest moment","Take the story back to the earliest moment and continue from there."],
-    ["Zoom in on the opening detail","Zoom in on the smallest opening detail and continue from it."],
-    ["Speak the first line of dialogue","Continue the story with the very first line of dialogue spoken."],
-    ["Reveal the back-story behind how this began","Reveal the back-story behind how all of this began."],
-    ["Start from another character’s eyes","Continue the story through another character’s eyes."],
-    ["Open with a sudden arrival","Continue the story with a sudden arrival."],
-    ["Set a calmer opening mood","Continue the story in a calmer, gentler mood."]
-  ];
-  var SCENE = [
-    ["Add a twist","Continue the story with a surprising twist."],
-    ["Slow the moment down","Continue the story, lingering on the moment and its details."]
-  ];
-  var CHARS = [
-    ["Meet someone new","Continue the story by introducing a new character."],
-    ["Hear a character’s thoughts","Continue the story with a character’s inner thoughts."],
-    ["Give a character a secret","Continue the story by revealing a character’s secret."],
-    ["Let two characters talk","Continue the story with a conversation between two characters."]
-  ];
-  var TABS = [["all","All"],["begin","Beginning & Origin"],["scene","Scene Moves"],["chars","Characters"]];
+  /* Tabs show positions within the Worker's six choices (null = all of them) */
+  var TABS = [["all","All",null],["begin","Beginning & Origin",[0,1]],["scene","Scene Moves",[3,4]],["chars","Characters",[2,5]]];
 
   var $ = function(id){return document.getElementById(id)};
   var status=$("status"), bookWrap=$("bookWrap"), book=$("book"), msg=$("msg"), sendBtn=$("send"),
-      pillsEl=$("pills"), tabsEl=$("tabs"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
+      pillsEl=$("pills"), tabsEl=$("tabs"), refreshB=$("refresh"), ideasEl=$("ideas"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
   var title="", parts=[], chatHistory=[], pages=[], aiChoices=[], tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
 
   function post(payload){
@@ -162,7 +154,7 @@ figcaption a{color:var(--mute)}
   }
   function context(){ return (title?title+"\n\n":"")+parts.join("\n\n"); }
   function setBusy(b){
-    busy=b; sendBtn.disabled=b; $("new").disabled=b; $("photoBtn").disabled=b;
+    busy=b; sendBtn.disabled=b; $("new").disabled=b; $("photoBtn").disabled=b; refreshB.disabled=b;
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
   }
   function loading(el,t){ el.hidden=false; el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
@@ -186,7 +178,10 @@ figcaption a{color:var(--mute)}
     return String(v);
   }
   function cleanChoices(c){
-    return Array.isArray(c)?c.map(function(x){return textOf(x).trim();}).filter(Boolean).slice(0,6):[];
+    return Array.isArray(c)?c.map(function(x){
+      if(x&&typeof x==="object") x=x.label||x.choice||x.title||x;
+      return textOf(x).replace(/^\s*(?:(?:\d+[.)]|[-*•])\s*)?(?:\[[^\]]*\]\s*[:–—-]?\s*)+/,"").trim();
+    }).filter(Boolean).slice(0,6):[];
   }
   function norm(d){
     var out={title:"",story:"",imageQuery:"",choices:[]}, guard=0;
@@ -206,14 +201,14 @@ figcaption a{color:var(--mute)}
   function normReply(d){
     if(typeof d==="string"){ var p=parseLoose(d); return p?normReply(p):{passage:d.trim(),imageQuery:"",choices:[]}; }
     var r=d&&(d.passage!==undefined?d.passage:(d.reply!==undefined?d.reply:(d.message||d.text||d.content||d.result)));
-    if(typeof r==="string"){ var q=parseLoose(r); if(q) return normReply(q); }
+    if(typeof r==="string"){ var q=parseLoose(r); if(q){ var inner=normReply(q); if(!inner.choices.length) inner.choices=cleanChoices(d.choices); return inner; } }
     return {passage:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):"",choices:cleanChoices(d&&d.choices)};
   }
 
   /* ---------- Wikimedia Commons ---------- */
   function commons(q){
     var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
-      "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
+      "&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
     return fetch(url).then(function(r){return r.json();}).then(function(j){
       var list=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];
       list.sort(function(a,b){return (a.index||0)-(b.index||0);});
@@ -239,7 +234,21 @@ figcaption a{color:var(--mute)}
     return commons(q).then(function(hit){
       if(hit||words.length<3) return hit;
       return commons(words.slice(0,2).join(" "));
-    }).then(function(hit){ if(hit) used[hit.info.url]=1; return hit; }).catch(function(){ return null; });
+    }).then(function(hit){
+      if(hit&&used[hit.info.url]) return findImage(q); /* claimed by a parallel search */
+      if(hit) used[hit.info.url]=1;
+      return hit;
+    }).catch(function(){ return null; });
+  }
+  /* Try each query in turn until one yields an unused photo */
+  function illustrate(pg,queries,id){
+    var q=queries.shift();
+    if(q===undefined) return;
+    if(!q) return illustrate(pg,queries,id);
+    findImage(q).then(function(h){
+      if(id!==runId) return;
+      if(h) fillFigure(pg,h,q); else illustrate(pg,queries,id);
+    });
   }
   function fillFigure(pg,hit,q){
     if(!hit) return;
@@ -304,18 +313,10 @@ figcaption a{color:var(--mute)}
     if(e.key==="ArrowRight") goTo(index()+1,true);
   });
 
-  /* ---------- Options ---------- */
-  function ai(){ return aiChoices.map(function(c){return [c,c];}); }
-  function items(){
-    var firstOnly=pages.length<=1;
-    if(tab==="begin") return BEGIN;
-    if(tab==="scene") return ai().concat(SCENE);
-    if(tab==="chars") return CHARS;
-    var a=ai();
-    var all=firstOnly
-      ? BEGIN.slice(0,4).concat(a.slice(0,4),SCENE,CHARS.slice(0,1))
-      : a.concat(SCENE,CHARS.slice(0,1),BEGIN.slice(1,2));
-    return all.slice(0,10);
+  /* ---------- Choices: only what the Worker wrote for this story ---------- */
+  function visibleChoices(){
+    var map=TABS.filter(function(t){return t[0]===tab;})[0][2];
+    return map?map.map(function(i){return aiChoices[i];}).filter(Boolean):aiChoices;
   }
   function renderTabs(){
     tabsEl.innerHTML="";
@@ -328,18 +329,33 @@ figcaption a{color:var(--mute)}
   }
   function renderPills(){
     pillsEl.innerHTML="";
-    items().forEach(function(o){
-      var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=o[0]; b.disabled=busy;
-      b.onclick=function(){ pick(o); };
+    var list=visibleChoices();
+    list.forEach(function(c){
+      var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=c; b.disabled=busy;
+      b.onclick=function(){ turn(c,c); };
       pillsEl.appendChild(b);
     });
+    ideasEl.textContent=list.length?"":"Tap “Refresh ideas” for new directions, or write your own above.";
   }
-  function isBeginning(o){ return BEGIN.some(function(b){return b[0]===o[0];}); }
-  function pick(o){
-    /* A beginning option on the single opening page refreshes the opening itself */
-    if(isBeginning(o)&&pages.length===1&&index()===0) refreshOpening(o[0]);
-    else turn(o[1],o[0]);
+
+  /* Ask for new angles; the passage in the reply is set aside, so the story stays as it is */
+  function refreshIdeas(){
+    if(busy) return;
+    var id=runId;
+    var ask="Reader request: keep the story exactly where it is and offer six fresh continuation choices, "+
+      "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
+      "one about a character, two scene moves, one more about a character. Keep your passage to one short sentence."+
+      (aiChoices.length?" Explore directions other than these: "+aiChoices.join(" | "):"");
+    setBusy(true); refreshB.textContent="Refreshing…"; ideasEl.textContent="Gathering new directions…";
+    post({mode:"chat",storyContext:context(),messages:chatHistory.concat([{role:"user",content:ask}])}).then(function(d){
+      if(id!==runId) return;
+      var fresh=normReply(d).choices; if(!fresh.length) throw new Error("empty");
+      aiChoices=fresh; renderPills();
+    }).catch(function(){
+      if(id===runId) ideasEl.textContent="Fresh ideas are still brewing. Tap “Refresh ideas” once more.";
+    }).then(function(){ refreshB.textContent="↻ Refresh ideas"; setBusy(false); });
   }
+  refreshB.onclick=refreshIdeas;
 
   /* ---------- Opening: photo first, then a story written for it ---------- */
   function storyRequest(seed,hit,angle,photo,note){
@@ -373,20 +389,6 @@ figcaption a{color:var(--mute)}
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
-  function refreshOpening(angle){
-    if(busy) return;
-    var id=runId; setBusy(true);
-    loading(working,"Reframing your opening…");
-    storyRequest(cur.seed,cur.hit,angle,cur.photo,cur.note).then(function(d){
-      if(id!==runId) return;
-      title=d.title||title; parts=[d.story]; chatHistory=[]; aiChoices=d.choices;
-      fillPage(pages[0],{title:title,text:d.story});
-      working.textContent=""; renderPills();
-    }).catch(function(){
-      working.textContent="The narrator is gathering their thoughts. Tap the option once more.";
-    }).then(function(){ setBusy(false); });
-  }
-
   /* ---------- Each choice or message adds a page with its own photo ---------- */
   function turn(instruction,label){
     if(busy) return;
@@ -405,7 +407,7 @@ figcaption a{color:var(--mute)}
       working.textContent="";
       renderTabs(); renderPills();
       requestAnimationFrame(function(){ goTo(pages.length-1,true); });
-      if(nr.imageQuery) findImage(nr.imageQuery).then(function(h){ fillFigure(pg,h,nr.imageQuery); });
+      illustrate(pg,[nr.imageQuery,title,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
     }).catch(function(){
       chatHistory.pop();
       working.textContent="The narrator is gathering their thoughts. Send your message once more.";
