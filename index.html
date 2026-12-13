@@ -92,20 +92,7 @@ figcaption a{color:var(--mute)}
 <script>
 (function(){
   var WORKER = "https://fable.paniaguai.workers.dev";
-  var SEEDS = [
-    "A lighthouse keeper who collects lost voices",
-    "Two rival bakers in a floating market",
-    "A robot learning to garden on a quiet rooftop",
-    "A letter that arrives a century late",
-    "A fox who guards a mountain library",
-    "A cartographer who maps places that only exist at dusk",
-    "A night train that stops at a different childhood each station",
-    "A clockmaker whose clocks keep time for other people's memories",
-    "A village where it rains only when someone tells the truth",
-    "A violin found inside the roots of an old olive tree",
-    "A girl who trades her shadow for a map of the sea",
-    "An astronomer who receives a postcard from a star"
-  ];
+  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","old library reading room","canal boats morning fog","windmill field sunrise"];
   var QUICK = [
     ["Keep going","Continue the story where it left off."],
     ["Add a twist","Continue the story with a surprising twist."],
@@ -141,7 +128,7 @@ figcaption a{color:var(--mute)}
   function renderOptions(list){
     quick.innerHTML="";
     list.forEach(function(o){
-      var label=Array.isArray(o)?o[0]:o, instr=Array.isArray(o)?o[1]:"Continue the story: "+o;
+      var label=Array.isArray(o)?o[0]:o, instr=Array.isArray(o)?o[1]:o;
       var b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=label; b.disabled=busy;
       b.onclick=function(){ turn(instr,label); };
       quick.appendChild(b);
@@ -149,7 +136,7 @@ figcaption a{color:var(--mute)}
   }
   renderOptions(QUICK);
 
-  /* The Worker may wrap or nest its JSON; read it whichever way it arrives */
+  /* Read the Worker's JSON whichever way it arrives */
   function parseLoose(t){
     t=String(t).trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim();
     if(t.charAt(0)==="{"){ try{ return JSON.parse(t); }catch(e){} }
@@ -159,15 +146,19 @@ figcaption a{color:var(--mute)}
     if(v==null) return "";
     if(typeof v==="string") return v;
     if(Array.isArray(v)) return v.map(textOf).join("\n\n");
-    if(typeof v==="object") return textOf(v.story||v.text||v.content||v.body||v.reply||v.paragraphs||"");
+    if(typeof v==="object") return textOf(v.story||v.passage||v.text||v.content||v.body||v.reply||"");
     return String(v);
   }
+  function cleanChoices(c){
+    return Array.isArray(c)?c.map(function(x){return textOf(x).trim();}).filter(Boolean).slice(0,3):[];
+  }
   function norm(d){
-    var out={title:"",story:"",imageQuery:""}, guard=0;
+    var out={title:"",story:"",imageQuery:"",choices:[]}, guard=0;
     if(typeof d==="string") d=parseLoose(d)||{story:d};
     while(d&&typeof d==="object"&&guard++<4){
-      if(d.title&&!out.title&&typeof d.title==="string") out.title=d.title;
+      if(typeof d.title==="string"&&!out.title) out.title=d.title;
       if(d.imageQuery&&!out.imageQuery) out.imageQuery=String(d.imageQuery);
+      if(!out.choices.length) out.choices=cleanChoices(d.choices);
       var inner=d.story!==undefined?d.story:(d.result||d.data||d.output);
       if(typeof inner==="string"){ var p=parseLoose(inner); if(p){ d=p; continue; } out.story=inner; break; }
       if(inner&&typeof inner==="object"&&!Array.isArray(inner)){ d=inner; continue; }
@@ -177,92 +168,13 @@ figcaption a{color:var(--mute)}
     return out;
   }
   function normReply(d){
-    if(typeof d==="string"){ var p=parseLoose(d); return p?normReply(p):{reply:d,imageQuery:""}; }
-    var r=d&&(d.reply!==undefined?d.reply:(d.message||d.text||d.content||d.result));
+    if(typeof d==="string"){ var p=parseLoose(d); return p?normReply(p):{passage:d.trim(),imageQuery:"",choices:[]}; }
+    var r=d&&(d.passage!==undefined?d.passage:(d.reply!==undefined?d.reply:(d.message||d.text||d.content||d.result)));
     if(typeof r==="string"){ var q=parseLoose(r); if(q) return normReply(q); }
-    return {reply:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):""};
-  }
-  function fetchOptions(id){
-    post({mode:"chat",storyContext:context(),messages:[{role:"user",content:"Suggest three short ways this story could continue next, each under 8 words. Reply with only one line in exactly this form: OPTIONS: first | second | third"}]})
-      .then(function(d){ if(id!==runId) return; var r=splitReply(normReply(d).reply); if(r.opts.length) renderOptions(r.opts); })
-      .catch(function(){});
+    return {passage:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):"",choices:cleanChoices(d&&d.choices)};
   }
 
-  /* Opening story: random, no questions asked */
-  function begin(){
-    var id=++runId;
-    var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
-    result.hidden=true; next.hidden=true; setBusy(true);
-    loading("Your story is beginning…");
-    post({mode:"story",prompt:seed}).then(function(d){
-      if(id!==runId) return;
-      d=norm(d); if(!d.story) throw new Error("empty");
-      title=d.title||""; storyParts=[String(d.story)]; chatHistory=[]; used={};
-      $("title").textContent=title; body.innerHTML=""; $("fig").hidden=true;
-      addParas(d.story,false);
-      status.hidden=true; result.hidden=false; next.hidden=false;
-      renderOptions(QUICK); fetchOptions(id);
-      if(d.imageQuery) loadImage(d.imageQuery,function(h){ if(id===runId) fillFigure($("fig"),$("img"),$("cap"),h,d.imageQuery); });
-    }).catch(function(){
-      if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
-    }).then(function(){ if(id===runId) setBusy(false); });
-  }
-
-  /* Each message brings a new passage and a new image */
-  var IMG_RULE=" Then add two final lines in exactly this form. First: IMAGE: followed by 3 to 5 plain words describing a real photograph that matches this new scene. Second: OPTIONS: followed by three different short ways the story could continue next (under 8 words each), separated by | characters.";
-  var STOP="there their about which would could should where while these those through again because before after into over under around never always every another something someone".split(" ");
-
-  function splitReply(raw){
-    var q="", opts=[], text=String(raw);
-    text=text.replace(/^\s*[*_]*OPTIONS:?[*_]*:?\s*(.+)$/im,function(_,m){ opts=m.replace(/[*_"\[\]]/g,"").split("|").map(function(x){return x.trim();}).filter(Boolean).slice(0,4); return ""; });
-    text=text.replace(/^\s*[*_]*IMAGE:?[*_]*:?\s*(.+)$/im,function(_,m){ q=m.replace(/[*_"\[\]]/g,"").trim(); return ""; }).trim();
-    if(!q){
-      var counts={};
-      text.toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).forEach(function(w){
-        if(w.length>5&&STOP.indexOf(w)<0) counts[w]=(counts[w]||0)+1;
-      });
-      q=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x]||y.length-x.length;}).slice(0,3).join(" ");
-    }
-    return {text:text,query:q,opts:opts};
-  }
-
-  function turn(instruction, label){
-    if(busy) return;
-    var shown=label||instruction;
-    var base=label?instruction:"Continue the story from here, in two or three paragraphs, following this direction from me. If I ask a question, answer it in the narrator's voice and carry the story forward. My message: "+instruction;
-    var sent=base+IMG_RULE;
-    setBusy(true); msg.value="";
-    var you=document.createElement("div"); you.className="you new"; you.textContent=shown; body.appendChild(you);
-    var wrap=document.createElement("div"); body.appendChild(wrap);
-    var wait=document.createElement("p"); wait.className="pending"; wait.textContent="The narrator is writing…"; wrap.appendChild(wait);
-    wait.scrollIntoView({behavior:"smooth",block:"center"});
-    chatHistory.push({role:"user",content:sent});
-    post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
-      var nr=normReply(d); if(!nr.reply) throw new Error("empty");
-      var r=splitReply(nr.reply), q=nr.imageQuery||r.query;
-      if(r.opts.length) renderOptions(r.opts);
-      wait.remove();
-      var slot=document.createElement("div"); wrap.appendChild(slot);
-      var tmp=document.createElement("div"); var keep=body; body=tmp; addParas(r.text,true); body=keep;
-      while(tmp.firstChild) wrap.appendChild(tmp.firstChild);
-      storyParts.push(r.text);
-      chatHistory.push({role:"assistant",content:r.text});
-      if(q) loadImage(q,function(h){
-        var f=document.createElement("figure"); f.className="inline"; f.hidden=true;
-        var im=document.createElement("img"), c=document.createElement("figcaption");
-        f.appendChild(im); f.appendChild(c);
-        fillFigure(f,im,c,h,q);
-        wrap.insertBefore(f,wrap.firstChild);
-      });
-    }).catch(function(){
-      chatHistory.pop(); you.remove(); wrap.remove();
-      var w=document.createElement("p"); w.className="pending"; w.textContent="The narrator is gathering their thoughts. Send your message once more."; body.appendChild(w);
-      setTimeout(function(){w.remove();},4000);
-      if(!label) msg.value=instruction;
-    }).then(function(){ setBusy(false); });
-  }
-
-  /* Wikimedia Commons pairing: first unused JPG/PNG/WebP result */
+  /* Wikimedia Commons: first unused JPG/PNG/WebP result, with its description */
   function commons(q){
     var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
       "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
@@ -273,21 +185,27 @@ figcaption a{color:var(--mute)}
         var ii=pages[i].imageinfo&&pages[i].imageinfo[0];
         if(!ii||used[ii.url]) continue;
         var src=ii.thumburl||ii.url||"";
-        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii};
+        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii,fileTitle:pages[i].title||""};
       }
       return null;
     });
   }
-  function plain(h){ return new DOMParser().parseFromString(h||"","text/html").body.textContent.trim(); }
-  function loadImage(q,cb){
+  function plain(h){ return new DOMParser().parseFromString(h||"","text/html").body.textContent.replace(/\s+/g," ").trim(); }
+  function describe(hit){
+    var m=hit.info.extmetadata||{};
+    var d=plain(m.ImageDescription&&m.ImageDescription.value);
+    if(d.length<8) d=plain(m.ObjectName&&m.ObjectName.value);
+    if(d.length<8) d=hit.fileTitle.replace(/^File:/i,"").replace(/\.[a-z0-9]+$/i,"").replace(/[_]+/g," ").trim();
+    return d.slice(0,300);
+  }
+  function findImage(q){
     var words=q.split(/\s+/);
-    commons(q).then(function(hit){
+    return commons(q).then(function(hit){
       if(hit||words.length<3) return hit;
       return commons(words.slice(0,2).join(" "));
-    }).then(function(hit){
-      if(hit){ used[hit.info.url]=1; cb(hit); }
-    }).catch(function(){});
+    }).then(function(hit){ if(hit) used[hit.info.url]=1; return hit; }).catch(function(){ return null; });
   }
+  function loadImage(q,cb){ findImage(q).then(function(h){ if(h) cb(h); }); }
   function fillFigure(fig,img,cap,hit,q){
     if(!hit) return;
     var m=hit.info.extmetadata||{};
@@ -295,7 +213,7 @@ figcaption a{color:var(--mute)}
     var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
     img.onload=function(){ fig.hidden=false; };
     img.onerror=function(){ fig.hidden=true; };
-    img.alt=plain(m.ObjectName&&m.ObjectName.value)||q;
+    img.alt=describe(hit)||q;
     img.src=hit.src;
     cap.textContent="";
     var a=document.createElement("a");
@@ -303,6 +221,65 @@ figcaption a{color:var(--mute)}
     a.textContent="Photo: "+artist;
     cap.appendChild(a);
     cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
+  }
+
+  /* Opening: photo first, then a story written for that photo */
+  function begin(){
+    var id=++runId; used={};
+    var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
+    result.hidden=true; next.hidden=true; setBusy(true);
+    loading("Finding your opening scene…");
+    findImage(seed).then(function(hit){
+      if(id!==runId) return;
+      loading("Writing your story…");
+      var payload={mode:"story",prompt:seed};
+      if(hit) payload.photoDescription=describe(hit);
+      return post(payload).then(function(d){
+        if(id!==runId) return;
+        d=norm(d); if(!d.story) throw new Error("empty");
+        title=d.title||"Your story"; storyParts=[d.story]; chatHistory=[];
+        $("title").textContent=title; body.innerHTML=""; $("fig").hidden=true;
+        addParas(d.story,false);
+        status.hidden=true; result.hidden=false; next.hidden=false;
+        renderOptions(d.choices.length?d.choices:QUICK);
+        if(hit) fillFigure($("fig"),$("img"),$("cap"),hit,seed);
+        else if(d.imageQuery) loadImage(d.imageQuery,function(h){ if(id===runId) fillFigure($("fig"),$("img"),$("cap"),h,d.imageQuery); });
+      });
+    }).catch(function(){
+      if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
+    }).then(function(){ if(id===runId) setBusy(false); });
+  }
+
+  /* Each choice or message brings a new passage, a new photo and new choices */
+  function turn(instruction, label){
+    if(busy) return;
+    var shown=label||instruction;
+    setBusy(true); msg.value="";
+    var you=document.createElement("div"); you.className="you new"; you.textContent=shown; body.appendChild(you);
+    var wrap=document.createElement("div"); body.appendChild(wrap);
+    var wait=document.createElement("p"); wait.className="pending"; wait.textContent="The narrator is writing…"; wrap.appendChild(wait);
+    wait.scrollIntoView({behavior:"smooth",block:"center"});
+    chatHistory.push({role:"user",content:instruction});
+    post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
+      var nr=normReply(d); if(!nr.passage) throw new Error("empty");
+      wait.remove();
+      var keep=body; body=wrap; addParas(nr.passage,true); body=keep;
+      storyParts.push(nr.passage);
+      chatHistory.push({role:"assistant",content:nr.passage});
+      renderOptions(nr.choices.length?nr.choices:QUICK);
+      if(nr.imageQuery) loadImage(nr.imageQuery,function(h){
+        var f=document.createElement("figure"); f.className="inline"; f.hidden=true;
+        var im=document.createElement("img"), c=document.createElement("figcaption");
+        f.appendChild(im); f.appendChild(c);
+        fillFigure(f,im,c,h,nr.imageQuery);
+        wrap.insertBefore(f,wrap.firstChild);
+      });
+    }).catch(function(){
+      chatHistory.pop(); you.remove(); wrap.remove();
+      var w=document.createElement("p"); w.className="pending"; w.textContent="The narrator is gathering their thoughts. Send your message once more."; body.appendChild(w);
+      setTimeout(function(){w.remove();},4000);
+      if(!label) msg.value=instruction;
+    }).then(function(){ setBusy(false); });
   }
 
   function submit(){ var t=msg.value.trim(); if(t) turn(t); }
