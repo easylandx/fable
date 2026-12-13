@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fable</title>
+<meta name="description" content="Share an idea and Fable writes a short story, pairs it with a real image, and lets you chat with the narrator.">
+<meta name="theme-color" content="#F7F6F2">
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --line:#E4E2DC; --ink:#1F1E1B; --mute:#77746C; --accent:#B8893A; --accent-ink:#FFFFFF;
+  --ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);
+  padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.wrap{max-width:680px;margin:0 auto}
+header{padding:20px 0 28px}
+h1{margin:0;font:600 28px/1.1 var(--ui);letter-spacing:-.02em}
+header p{margin:8px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.compose{padding:18px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+textarea,.chat input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+textarea{resize:vertical;min-height:84px}
+textarea:focus,.chat input:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chip{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--accent);background:var(--bg)}
+.btn{font:inherit;font-weight:500;color:var(--accent-ink);background:var(--ink);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{margin-top:20px;text-align:center;color:var(--mute);font-size:15px}
+.status button{margin-left:8px}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:p 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes p{0%,80%,100%{opacity:.25}40%{opacity:1}}
+article{margin-top:28px;overflow:hidden}
+figure{margin:0;border-bottom:1px solid var(--line);background:var(--bg)}
+figure img{display:block;width:100%;max-height:420px;object-fit:cover}
+figcaption{padding:8px 16px;font-size:12px;color:var(--mute)}
+figcaption a{color:var(--mute)}
+.story{padding:28px 22px 32px}
+.story h2{margin:0 0 20px;font:400 30px/1.2 var(--serif);letter-spacing:-.01em}
+.story p{margin:0 0 1.1em;font:400 18px/1.75 var(--serif)}
+.story p:last-child{margin-bottom:0}
+.chat{margin-top:20px;padding:18px}
+.chat h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.chat .hint{margin:0 0 14px;color:var(--mute);font-size:14px}
+.log{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--ink);color:#fff}
+.msg.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line);font-family:var(--serif);font-size:16px;line-height:1.6}
+.row{display:flex;gap:8px}
+.again{margin:20px 0 0;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}.row{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fable</h1>
+    <p>Share an idea. Receive a short story.</p>
+  </header>
+
+  <section class="card compose" id="compose">
+    <label for="idea">Your premise</label>
+    <textarea id="idea" placeholder="A lighthouse keeper who collects lost voices…" maxlength="500"></textarea>
+    <div class="chips" id="chips"></div>
+    <button class="btn" id="create">Create Story</button>
+  </section>
+
+  <div class="status" id="status" hidden></div>
+
+  <article class="card" id="result" hidden>
+    <figure id="fig" hidden>
+      <img id="img" alt="">
+      <figcaption id="cap"></figcaption>
+    </figure>
+    <div class="story">
+      <h2 id="title"></h2>
+      <div id="body"></div>
+    </div>
+  </article>
+
+  <section class="card chat" id="chat" hidden>
+    <h3>Talk with the narrator</h3>
+    <p class="hint">Ask about the story, or speak with any of its characters.</p>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="row">
+      <input id="msg" type="text" placeholder="Ask the narrator…" autocomplete="off" maxlength="500">
+      <button class="btn" id="send">Send</button>
+    </div>
+  </section>
+
+  <p class="again" id="again" hidden><button class="btn ghost" id="new">Begin a new story</button></p>
+</div>
+
+<script>
+(function(){
+  var WORKER = "https://fable.paniaguai.workers.dev";
+  var PROMPTS = ["A lighthouse keeper who collects lost voices","Two rival bakers in a floating market","A robot learning to garden","A letter that arrives a century late","A fox who guards a mountain library"];
+  var $ = function(id){return document.getElementById(id)};
+  var idea=$("idea"), createBtn=$("create"), status=$("status"), result=$("result"), chat=$("chat"), log=$("log"), msg=$("msg"), sendBtn=$("send"), again=$("again");
+  var storyText="", chatHistory=[], busy=false;
+
+  PROMPTS.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="chip"; b.type="button"; b.textContent=p;
+    b.onclick=function(){idea.value=p; generate();};
+    $("chips").appendChild(b);
+  });
+
+  function post(payload){
+    return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); });
+  }
+
+  function showStatus(html){ status.hidden=false; status.innerHTML=html; }
+  function loading(text){ showStatus('<span class="dots"><i></i><i></i><i></i></span>'+text); }
+  function retryable(text,fn){
+    showStatus(text);
+    var b=document.createElement("button"); b.className="btn ghost"; b.textContent="Try again"; b.onclick=fn;
+    status.appendChild(b);
+  }
+
+  function generate(){
+    var text=idea.value.trim();
+    if(!text){ idea.focus(); showStatus("Add a premise or tap one of the ideas above to begin."); return; }
+    if(busy) return;
+    busy=true; createBtn.disabled=true;
+    result.hidden=true; chat.hidden=true; again.hidden=true; $("fig").hidden=true;
+    loading("Writing your story…");
+    post({mode:"story",prompt:text}).then(function(d){
+      if(!d||!d.story) throw new Error("empty");
+      renderStory(d);
+      status.hidden=true;
+      if(d.imageQuery) loadImage(d.imageQuery);
+    }).catch(function(){
+      retryable("The narrator needs a moment. Let’s give it another go.",generate);
+    }).then(function(){ busy=false; createBtn.disabled=false; });
+  }
+
+  function renderStory(d){
+    storyText=(d.title?d.title+"\n\n":"")+d.story;
+    chatHistory=[]; log.innerHTML="";
+    $("title").textContent=d.title||"Untitled";
+    var body=$("body"); body.innerHTML="";
+    String(d.story).split(/\n{2,}|\n/).forEach(function(par){
+      par=par.trim(); if(!par) return;
+      var p=document.createElement("p"); p.textContent=par; body.appendChild(p);
+    });
+    result.hidden=false; chat.hidden=false; again.hidden=false;
+    result.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  /* Wikimedia Commons pairing */
+  function commons(q){
+    var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
+      "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
+    return fetch(url).then(function(r){return r.json();}).then(function(j){
+      var pages=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];
+      pages.sort(function(a,b){return (a.index||0)-(b.index||0);});
+      for(var i=0;i<pages.length;i++){
+        var ii=pages[i].imageinfo&&pages[i].imageinfo[0];
+        if(!ii) continue;
+        var src=ii.thumburl||ii.url||"";
+        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii};
+      }
+      return null;
+    });
+  }
+  function plain(h){ return new DOMParser().parseFromString(h||"","text/html").body.textContent.trim(); }
+
+  function loadImage(q){
+    var words=q.split(/\s+/);
+    commons(q).then(function(hit){
+      if(hit||words.length<3) return hit;
+      return commons(words.slice(0,2).join(" "));
+    }).then(function(hit){
+      if(!hit) return;
+      var m=hit.info.extmetadata||{};
+      var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
+      var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
+      var img=$("img");
+      img.onload=function(){ $("fig").hidden=false; };
+      img.onerror=function(){ $("fig").hidden=true; };
+      img.alt=plain(m.ObjectName&&m.ObjectName.value)||q;
+      img.src=hit.src;
+      var cap=$("cap"); cap.textContent="";
+      var a=document.createElement("a");
+      a.href=hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
+      a.textContent="Photo: "+artist;
+      cap.appendChild(a);
+      cap.appendChild(document.createTextNode(lic?" · "+lic+" · Wikimedia Commons":" · Wikimedia Commons"));
+    }).catch(function(){});
+  }
+
+  /* Chat */
+  function addMsg(role,text){
+    var d=document.createElement("div"); d.className="msg "+role; d.textContent=text;
+    log.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"nearest"});
+    return d;
+  }
+  function sendChat(){
+    var text=msg.value.trim();
+    if(!text||busy) return;
+    busy=true; sendBtn.disabled=true; msg.value="";
+    chatHistory.push({role:"user",content:text});
+    addMsg("user",text);
+    var wait=addMsg("assistant","…");
+    post({mode:"chat",storyContext:storyText,messages:chatHistory}).then(function(d){
+      if(!d||!d.reply) throw new Error("empty");
+      wait.textContent=d.reply;
+      chatHistory.push({role:"assistant",content:d.reply});
+    }).catch(function(){
+      chatHistory.pop();
+      wait.textContent="The narrator is gathering their thoughts. Send your message once more.";
+    }).then(function(){ busy=false; sendBtn.disabled=false; msg.focus(); });
+  }
+
+  createBtn.onclick=generate;
+  sendBtn.onclick=sendChat;
+  msg.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); sendChat(); } });
+  $("new").onclick=function(){
+    result.hidden=true; chat.hidden=true; again.hidden=true; status.hidden=true;
+    idea.value=""; window.scrollTo({top:0,behavior:"smooth"}); idea.focus();
+  };
+})();
+</script>
+</body>
+</html>
