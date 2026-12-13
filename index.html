@@ -54,7 +54,8 @@ figcaption a{color:var(--mute)}
 .nav span{font-size:13px;color:var(--mute)}
 
 /* Next card */
-.next{margin-top:14px;padding:16px}
+.next{margin-bottom:14px;padding:16px}
+.next .working:empty{display:none}
 .pill.ai{border-color:rgba(184,137,58,.55)}
 .noterow{margin-top:8px}
 .noterow input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;outline:none}
@@ -79,7 +80,7 @@ figcaption a{color:var(--mute)}
 .pill:hover:not(:disabled){border-color:var(--accent);background:var(--bg)}
 .pill:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
-@media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
+@media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -98,25 +99,13 @@ figcaption a{color:var(--mute)}
   <div class="status" id="status"></div>
 
   <main id="bookWrap" hidden>
-    <div class="book" id="book" aria-live="polite"></div>
-    <div class="nav">
-      <button class="btn ghost" id="prev">Previous Page</button>
-      <span id="ind">Page 1 of 1</span>
-      <button class="btn ghost" id="nextPage">Next Page</button>
-    </div>
-    <div class="working" id="working" aria-live="polite"></div>
-
-    <div class="row noterow" id="noteRow" hidden>
-      <input id="note" type="text" placeholder="Add a name or mood (optional)" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
-      <button class="btn ghost" id="rewrite" type="button">Rewrite opening</button>
-    </div>
-
     <section class="card next" id="nextCard">
       <label for="msg">What happens next?</label>
       <div class="row">
         <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
         <button class="btn" id="send">Send</button>
       </div>
+      <div class="working" id="working" aria-live="polite"></div>
       <div class="tabbar">
         <div class="tabs" id="tabs" role="tablist"></div>
         <button class="refresh" id="refresh" type="button">↻ Refresh ideas</button>
@@ -124,6 +113,18 @@ figcaption a{color:var(--mute)}
       <div class="pills" id="pills"></div>
       <p class="ideas" id="ideas" aria-live="polite"></p>
     </section>
+    <div class="book" id="book" aria-live="polite"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">Previous Page</button>
+      <span id="ind">Page 1 of 1</span>
+      <button class="btn ghost" id="nextPage">Next Page</button>
+    </div>
+
+    <div class="row noterow" id="noteRow" hidden>
+      <input id="note" type="text" placeholder="Add a name or mood (optional)" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
+      <button class="btn ghost" id="rewrite" type="button">Rewrite opening</button>
+    </div>
+
   </main>
 </div>
 
@@ -197,7 +198,7 @@ figcaption a{color:var(--mute)}
   function cleanChoices(c){
     return Array.isArray(c)?c.map(function(x){
       if(x&&typeof x==="object") x=x.label||x.choice||x.title||x;
-      return textOf(x).replace(/^\s*(?:(?:\d+[.)]|[-*•])\s*)?(?:\[[^\]]*\]\s*[:–—-]?\s*)+/,"").trim();
+      return textOf(x).replace(/\*\*|__|`/g,"").replace(/^\s*(?:(?:\d+[.)]|[-*•])\s*)?(?:\[[^\]]*\]\s*[:–—-]?\s*)+/,"").trim();
     }).filter(Boolean).slice(0,6):[];
   }
   function norm(d){
@@ -425,7 +426,10 @@ figcaption a{color:var(--mute)}
       var pg=buildPage({text:nr.passage,note:shown}); pages.push(pg); book.appendChild(pg.el);
       working.textContent="";
       renderTabs(); renderPills();
-      requestAnimationFrame(function(){ goTo(pages.length-1,true); });
+      requestAnimationFrame(function(){
+        goTo(pages.length-1,true);
+        if(book.getBoundingClientRect().top>window.innerHeight*0.5) book.scrollIntoView({behavior:"smooth",block:"start"});
+      });
       noteRow.hidden=true;
       illustrate(pg,[nr.imageQuery,title,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
     }).catch(function(){
