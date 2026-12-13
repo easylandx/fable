@@ -17,7 +17,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);
   padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .wrap{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
+.topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 10px;margin-bottom:8px}
+.topics .pill{flex:0 0 auto;white-space:nowrap;padding:6px 12px;font-size:13px}
+.topics .pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 h1{margin:0;font:600 26px/1.1 var(--ui);letter-spacing:-.02em}
 .btn{font:inherit;font-weight:500;color:#fff;background:var(--ink);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;transition:opacity .15s,border-color .15s}
 .btn:hover{opacity:.88}
@@ -96,6 +99,8 @@ figcaption a{color:var(--mute)}
     </div>
   </header>
 
+  <nav class="topics" id="topics" aria-label="Story topics"></nav>
+
   <div class="status" id="status"></div>
 
   <main id="bookWrap" hidden>
@@ -131,7 +136,23 @@ figcaption a{color:var(--mute)}
 <script>
 (function(){
   var WORKER = "https://fable.paniaguai.workers.dev";
-  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room","desert caravan dunes","fishing village pier","alpine railway viaduct","japanese temple garden","venetian mask workshop","scottish castle loch","moroccan market lanterns","iceland glacier cave","victorian greenhouse palms","paris rooftops rain","old clockmaker workshop","wooden sailing ship","forest waterfall footbridge","ancient amphitheatre ruins","tram street night","lavender fields farmhouse","cathedral stained glass","mountain cable car","vintage carousel","pottery studio hands","northern lights cabin","vineyard autumn path","abandoned railway station","coral reef diver","hot air balloons valley","blacksmith forge","candlelit cellar barrels","lakeside boathouse dawn","spiral staircase tower","flower market stalls","snowy forest sleigh","stone watermill river","antique map room","harbor crane fog","bamboo forest path","cliffside monastery"];
+  /* Opening subjects, grouped by topic: add your own between the | marks */
+  var TOPICS = {
+    "Sea & coast": "historic lighthouse storm|mediterranean harbor boats|fishing village pier|wooden sailing ship|lakeside boathouse dawn|harbor crane fog|coral reef diver|shipwreck beach|sea cliffs waves|tide pools rocks|old fishing nets|greek island harbor|lighthouse spiral stairs|sailing regatta|ice floe ship|sea cave|beach huts winter|ferry crossing mist|ship captain wheel|harbour night lights|sand dunes shore|whale watching boat|salt pans sunset|anchor rusty chain",
+    "Cities": "clocktower square dusk|canal boats morning fog|paris rooftops rain|tram street night|venetian mask workshop|amsterdam canal bridge|lisbon tram hill|prague old town|london fog street|new york fire escape|tokyo alley lanterns|havana classic cars|istanbul bazaar|rooftop water tower|old town cobblestones|city market morning|neon signs rain|metro station tiles|balcony laundry italy|night skyline bridge|street musician square|seville courtyard patio|porto riverside houses|vienna coffee house",
+    "Mountains & snow": "mountain village snow chapel|alpine railway viaduct|snowy forest sleigh|mountain cable car|iceland glacier cave|northern lights cabin|swiss alpine hut|mountain lake reflection|snow covered pass|himalaya prayer flags|dog sled snow|ski lodge vintage|avalanche rescue dog|shepherd mountain flock|rope bridge gorge|volcano crater|frozen waterfall|alpine meadow flowers|mountain observatory clouds|wooden chalet winter|climbers ridge|dolomites sunrise|fjord village|ice fishing",
+    "Forests & gardens": "botanical glasshouse|japanese temple garden|victorian greenhouse palms|forest waterfall footbridge|bamboo forest path|vineyard autumn path|lavender fields farmhouse|redwood forest trail|treehouse woods|hedge maze garden|autumn beech forest|moss covered stones|walled rose garden|lily pond bridge|mushrooms forest floor|orchard blossom|olive grove|misty pine forest|garden gate ivy|cherry blossom path|fireflies meadow|hollow old oak|water garden fountain|sunflower field",
+    "History & ruins": "ancient amphitheatre ruins|scottish castle loch|cliffside monastery|stone bridge mist|egyptian temple columns|mayan pyramid jungle|roman aqueduct|viking longship museum|medieval castle gate|greek temple sunset|petra rock carving|stone circle dawn|abandoned abbey|knight armour hall|old city walls|catacombs passage|mosaic floor ancient|palace hall mirrors|fortress tower sea|hieroglyph wall|samurai castle|desert ruins columns|ancient well|manor house library",
+    "Travel & trains": "vintage steam train winter|abandoned railway station|desert caravan dunes|hot air balloons valley|vintage luggage station|old biplane field|sleeper train compartment|classic motorcycle road|horse carriage village|zeppelin airship|old road signpost|vintage camper van|river steamboat|camel market|rural bus stop|railway signal box|compass and map|ocean liner deck|rickshaw street|mountain road bends|old passport stamps|ferry ticket booth|bicycle tour countryside|seaplane lake",
+    "Workshops & crafts": "old clockmaker workshop|pottery studio hands|blacksmith forge|candlelit cellar barrels|luthier violin workshop|glassblower furnace|weaving loom|bookbinder tools|letterpress print shop|leather craftsman bench|carpenter wood shavings|perfume bottles laboratory|bakery wood oven|cheese cellar|tailor shop mannequin|stained glass studio|toy maker workshop|ink and quill desk|watch repair tools|dye vats fabric|sculptor studio marble|candle making|cobbler shoes workshop|spice shop jars",
+    "Books & mystery": "old bookshop interior|old library reading room|antique map room|spiral staircase tower|old typewriter desk|locked wooden chest|keys on ring antique|wax sealed letter|secret door bookshelf|magnifying glass manuscript|attic dusty trunk|oil lamp table|antique mirror room|chess game candle|empty theatre stage|fortune teller tent|old photo album|music box antique|abandoned mansion hallway|cellar stone stairs|museum cabinet curiosities|pocket watch|telephone booth night|foggy graveyard gate",
+    "Skies & science": "observatory telescope night|milky way desert|brass orrery|planetarium dome|radio telescope field|old laboratory glassware|weather station mountain|astrolabe antique|comet night sky|solar eclipse|lightning storm plain|steam engine museum|rocket launch pad|microscope vintage|lighthouse lens fresnel|diving bell|windmill gears interior|sundial garden|aurora over lake|meteor crater|early computer room|submarine interior|globe antique study|arctic research station",
+    "Village & country": "windmill field sunrise|stone watermill river|flower market stalls|moroccan market lanterns|thatched cottage garden|shepherd stone hut|barn hay autumn|village fountain square|spanish white village|tuscan farmhouse cypress|harvest festival|country church bells|donkey village lane|old well courtyard|beekeeper hives|wheat field storm|rural post office|stone wall sheep|grape harvest baskets|village bakery morning|covered wooden bridge|rice terraces|olive oil mill|county fair",
+    "Festivals & wonder": "vintage carousel|circus tent night|paper lanterns festival|fireworks over river|venice carnival costume|ferris wheel dusk|puppet theatre|masked ball|street parade drums|floating candles water|kite festival|fire dancer night|christmas market lights|fairground organ|magician stage props|flamenco dancer|brass band bandstand|ice sculpture|light festival city|horse show arena|dragon boat race|maypole dance|harlequin costume|amusement park vintage",
+    "Animals": "red fox snow|owl old barn|wild horses plain|elephant river|lighthouse seagulls|cat on windowsill|wolf forest|deer morning mist|heron marsh|puffin cliff|turtle beach|falconer glove|sheepdog field|whale tail ocean|flamingo lagoon|bear river salmon|swan castle moat|camel desert rider|raven tower|hummingbird flower|otter stream|stork chimney nest|dolphins bow wave|butterfly greenhouse"
+  };
+  Object.keys(TOPICS).forEach(function(k){ TOPICS[k]=TOPICS[k].split("|"); });
+  var SEEDS = [].concat.apply([],Object.keys(TOPICS).map(function(k){return TOPICS[k];}));
   var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
 
   var BEGIN = [
@@ -267,9 +288,14 @@ figcaption a{color:var(--mute)}
   function keep(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   var seenPhotos=recall("fable.photos"), seenSeeds=recall("fable.seeds");
   function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+  var topic="";
+  try{ topic=localStorage.getItem("fable.topic")||""; }catch(e){}
+  if(!TOPICS[topic]) topic="";
   function nextSeed(){
-    var left=SEEDS.filter(function(x){return seenSeeds.indexOf(x)<0;});
-    if(!left.length){ seenSeeds=seenSeeds.slice(-6); left=SEEDS.filter(function(x){return seenSeeds.indexOf(x)<0;}); }
+    var pool=topic?TOPICS[topic]:SEEDS;
+    var unseen=function(x){return seenSeeds.indexOf(x)<0;};
+    var left=pool.filter(unseen);
+    if(!left.length){ seenSeeds=seenSeeds.filter(function(x){return pool.indexOf(x)<0;}); left=pool.slice(); }
     var seed=pickOne(left); seenSeeds.push(seed); keep("fable.seeds",seenSeeds);
     return seed;
   }
@@ -452,7 +478,13 @@ figcaption a{color:var(--mute)}
     var seed=nextSeed();
     bookWrap.hidden=true; setBusy(true); working.textContent="";
     loading(status,"Finding your opening scene…");
-    findImage(seed).then(function(hit){
+    function scout(tries){
+      return findImage(seed).then(function(hit){
+        if(hit||tries<2||id!==runId) return hit;
+        seed=nextSeed(); return scout(tries-1);
+      });
+    }
+    scout(3).then(function(hit){
       if(id!==runId) return;
       loading(status,"Writing your story…");
       return storyRequest(seed,hit,DEFAULT_ANGLE).then(function(d){
@@ -584,6 +616,18 @@ figcaption a{color:var(--mute)}
   sendBtn.onclick=submit;
   msg.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
   $("new").onclick=function(){ begin(); };
+
+  var topicsEl=$("topics");
+  [""].concat(Object.keys(TOPICS)).forEach(function(k){
+    var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=k||"Surprise me";
+    b.setAttribute("aria-pressed",String(topic===k));
+    b.onclick=function(){
+      topic=k; try{ localStorage.setItem("fable.topic",k); }catch(e){}
+      topicsEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",String(x===b)); });
+      begin();
+    };
+    topicsEl.appendChild(b);
+  });
 
   begin();
 })();
