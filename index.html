@@ -131,7 +131,7 @@ figcaption a{color:var(--mute)}
 <script>
 (function(){
   var WORKER = "https://fable.paniaguai.workers.dev";
-  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room"];
+  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room","desert caravan dunes","fishing village pier","alpine railway viaduct","japanese temple garden","venetian mask workshop","scottish castle loch","moroccan market lanterns","iceland glacier cave","victorian greenhouse palms","paris rooftops rain","old clockmaker workshop","wooden sailing ship","forest waterfall footbridge","ancient amphitheatre ruins","tram street night","lavender fields farmhouse","cathedral stained glass","mountain cable car","vintage carousel","pottery studio hands","northern lights cabin","vineyard autumn path","abandoned railway station","coral reef diver","hot air balloons valley","blacksmith forge","candlelit cellar barrels","lakeside boathouse dawn","spiral staircase tower","flower market stalls","snowy forest sleigh","stone watermill river","antique map room","harbor crane fog","bamboo forest path","cliffside monastery"];
   var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
 
   var BEGIN = [
@@ -139,23 +139,62 @@ figcaption a{color:var(--mute)}
     ["Reveal how this began","Reveal the back-story behind how all of this began."],
     ["Zoom in on the opening detail","Return to the smallest detail of the opening and continue from it."],
     ["Open with a sudden arrival","Continue the story with a sudden arrival."],
-    ["Recall a childhood memory","Continue the story with a childhood memory that explains this moment."]
+    ["Recall a childhood memory","Continue the story with a childhood memory that explains this moment."],
+    ["Find an old letter","An old letter surfaces that explains how this started. Continue the story."],
+    ["Visit the day before","Continue the story from the day before these events."],
+    ["Follow an object’s past","Trace the history of an important object in the story."],
+    ["Recall a promise","Reveal a promise made long ago that shapes this moment."],
+    ["Tell the local legend","Continue the story with a local legend about this place."],
+    ["Meet the first owner","Reveal who was here first and what they left behind."],
+    ["Hear the first words","Continue with the very first words spoken between the characters."]
   ];
   var SCENE = [
     ["Add a twist","Continue the story with a surprising twist."],
     ["Slow the moment down","Continue the story, lingering on the moment and its details."],
     ["Change the weather","Continue the story as the weather turns and reshapes the scene."],
     ["Jump ahead in time","Continue the story some time later."],
-    ["Move somewhere new","Continue the story in a new place."]
+    ["Move somewhere new","Continue the story in a new place."],
+    ["Follow a strange sound","A strange sound draws attention. Continue the story by following it."],
+    ["Open a hidden door","A hidden door or compartment is discovered. Continue the story."],
+    ["Let night fall","Continue the story as night falls."],
+    ["Raise the stakes","Continue the story with something precious now at risk."],
+    ["Offer a choice","Put a character in front of a hard choice and continue."],
+    ["Break the silence","Something breaks the silence. Continue the story."],
+    ["Find a clue","A clue comes to light. Continue the story."],
+    ["Turn towards humour","Continue the story with a light, funny turn."],
+    ["Set off on a journey","The characters set off. Continue the story on the way."]
   ];
   var CHARS = [
     ["Meet someone new","Continue the story by introducing a new character."],
     ["Hear a character’s thoughts","Continue the story with a character’s inner thoughts."],
     ["Share a secret","Continue the story by revealing a character’s secret."],
     ["Let two characters talk","Continue the story with a conversation between two characters."],
-    ["Switch point of view","Continue the story through another character’s eyes."]
+    ["Switch point of view","Continue the story through another character’s eyes."],
+    ["Ask a bold question","A character asks a bold question. Continue with the answer."],
+    ["Reveal a hidden talent","A character shows an unexpected talent. Continue the story."],
+    ["Bring back an old friend","An old friend of a character returns. Continue the story."],
+    ["Spark a disagreement","Two characters disagree. Continue the story."],
+    ["Offer a kind gesture","A character makes a kind gesture that changes things. Continue the story."],
+    ["Show what someone fears","Reveal what a character fears and continue."],
+    ["Show what someone hopes for","Reveal what a character hopes for and continue."]
   ];
-  var EXTRA = {all:BEGIN.slice(0,2).concat(SCENE.slice(0,2),CHARS.slice(0,2)), begin:BEGIN, scene:SCENE, chars:CHARS};
+  var POOLS={begin:BEGIN, scene:SCENE, chars:CHARS}, hand={}, last={}, taken={};
+  function shuffle(a){
+    a=a.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  /* Five from each pool, preferring ones outside the previous hand */
+  function deal(){
+    Object.keys(POOLS).forEach(function(k){
+      var open=POOLS[k].filter(function(o){return !taken[o[0]];}), before=last[k]||[];
+      var fresh=shuffle(open.filter(function(o){return before.indexOf(o[0])<0;}));
+      var older=shuffle(open.filter(function(o){return before.indexOf(o[0])>=0;}));
+      hand[k]=fresh.concat(older).slice(0,5);
+      last[k]=hand[k].map(function(o){return o[0];});
+    });
+    hand.all=hand.begin.slice(0,2).concat(hand.scene.slice(0,2),hand.chars.slice(0,2));
+  }
   function token(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
   /* Tabs show positions within the Worker's six choices (null = all of them) */
@@ -223,20 +262,41 @@ figcaption a{color:var(--mute)}
     return {passage:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):"",choices:cleanChoices(d&&d.choices)};
   }
 
+  /* ---------- Memory of what this reader has already seen ---------- */
+  function recall(k){ try{ var v=JSON.parse(localStorage.getItem(k)); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function keep(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  var seenPhotos=recall("fable.photos"), seenSeeds=recall("fable.seeds");
+  function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function nextSeed(){
+    var left=SEEDS.filter(function(x){return seenSeeds.indexOf(x)<0;});
+    if(!left.length){ seenSeeds=seenSeeds.slice(-6); left=SEEDS.filter(function(x){return seenSeeds.indexOf(x)<0;}); }
+    var seed=pickOne(left); seenSeeds.push(seed); keep("fable.seeds",seenSeeds);
+    return seed;
+  }
+  /* Files from one photo series share a name apart from their numbers */
+  function series(title,url){
+    var k=String(title).replace(/^File:/i,"").replace(/\.[a-z0-9]+$/i,"").toLowerCase().replace(/[\d\s_\-.,()]+/g,"");
+    return k.length<6?url:k;
+  }
+
   /* ---------- Wikimedia Commons ---------- */
   function commons(q){
     var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
-      "&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
+      "&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
     return fetch(url).then(function(r){return r.json();}).then(function(j){
       var list=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];
       list.sort(function(a,b){return (a.index||0)-(b.index||0);});
-      for(var i=0;i<list.length;i++){
-        var ii=list[i].imageinfo&&list[i].imageinfo[0];
-        if(!ii||used[ii.url]) continue;
-        var src=ii.thumburl||ii.url||"";
-        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii,fileTitle:list[i].title||""};
-      }
-      return null;
+      var open=[];
+      list.forEach(function(item){
+        var ii=item.imageinfo&&item.imageinfo[0];
+        if(!ii) return;
+        var src=ii.thumburl||ii.url||"", key=series(item.title||"",ii.url);
+        if(used[ii.url]||used[key]||!src||!/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")) return;
+        open.push({src:src,info:ii,fileTitle:item.title||"",key:key});
+      });
+      var unseen=open.filter(function(h){return seenPhotos.indexOf(h.key)<0;});
+      var from=(unseen.length?unseen:open).slice(0,15);
+      return from.length?pickOne(from):null;
     });
   }
   function plain(h){ return new DOMParser().parseFromString(h||"","text/html").body.textContent.replace(/\s+/g," ").trim(); }
@@ -254,7 +314,10 @@ figcaption a{color:var(--mute)}
       return commons(words.slice(0,2).join(" "));
     }).then(function(hit){
       if(hit&&used[hit.info.url]) return findImage(q); /* claimed by a parallel search */
-      if(hit) used[hit.info.url]=1;
+      if(hit){
+        used[hit.info.url]=1; used[hit.key]=1;
+        seenPhotos.push(hit.key); seenPhotos=seenPhotos.slice(-400); keep("fable.photos",seenPhotos);
+      }
       return hit;
     }).catch(function(){ return null; });
   }
@@ -333,11 +396,11 @@ figcaption a{color:var(--mute)}
 
   /* ---------- Choices: only what the Worker wrote for this story ---------- */
   /* Each story choice keeps its place in the set of six, which decides its tab */
-  function setChoices(list){ ideas=list.map(function(text,i){return {text:text,slot:i};}); }
+  function setChoices(list){ ideas=list.map(function(text,i){return {text:text,slot:i};}); deal(); }
   function visibleChoices(){
     var map=TABS.filter(function(t){return t[0]===tab;})[0][2];
-    var own=ideas.filter(function(x){return !map||map.indexOf(x.slot)>=0;}).map(function(x){return {label:x.text,send:x.text,ai:true};});
-    return own.concat(EXTRA[tab].map(function(o){return {label:o[0],send:o[1]};}));
+    var own=ideas.filter(function(x){return (!map||map.indexOf(x.slot)>=0)&&!taken[x.text];}).map(function(x){return {label:x.text,send:x.text,ai:true};});
+    return own.concat((hand[tab]||[]).map(function(o){return {label:o[0],send:o[1]};}));
   }
   function renderTabs(){
     tabsEl.innerHTML="";
@@ -366,7 +429,7 @@ figcaption a{color:var(--mute)}
       "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
       "one about a character, two scene moves, one more about a character. Keep your passage to one short sentence."+
       (ideas.length?" Explore directions other than these: "+ideas.map(function(x){return x.text;}).join(" | "):"");
-    setBusy(true); refreshB.textContent="Refreshing…"; ideasEl.textContent="Gathering new directions…";
+    setBusy(true); deal(); renderPills(); refreshB.textContent="Refreshing…"; ideasEl.textContent="Gathering new directions…";
     post({mode:"chat",storyContext:context(),messages:chatHistory.concat([{role:"user",content:ask}]),refreshSeed:token()}).then(function(d){
       if(id!==runId) return;
       var fresh=normReply(d).choices; if(!fresh.length) throw new Error("empty");
@@ -386,7 +449,7 @@ figcaption a{color:var(--mute)}
   }
   function begin(){
     var id=++runId; used={};
-    var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
+    var seed=nextSeed();
     bookWrap.hidden=true; setBusy(true); working.textContent="";
     loading(status,"Finding your opening scene…");
     findImage(seed).then(function(hit){
@@ -395,7 +458,7 @@ figcaption a{color:var(--mute)}
       return storyRequest(seed,hit,DEFAULT_ANGLE).then(function(d){
         if(id!==runId) return;
         cur={seed:seed,hit:hit};
-        title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; setChoices(d.choices); tab="all";
+        title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; taken={}; setChoices(d.choices); tab="all";
         book.innerHTML=""; pages=[];
         var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
         status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
@@ -420,6 +483,7 @@ figcaption a{color:var(--mute)}
     post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
       if(id!==runId) return;
       var nr=normReply(d); if(!nr.passage) throw new Error("empty");
+      if(label) taken[label]=1;
       parts.push(nr.passage);
       chatHistory.push({role:"assistant",content:nr.passage});
       setChoices(nr.choices); tab="all";
@@ -462,7 +526,7 @@ figcaption a{color:var(--mute)}
   }
   function openFromPhoto(photo){
     var id=++runId; used={};
-    cur={seed:"",hit:null,photo:photo}; title=""; parts=[]; chatHistory=[]; setChoices([]); tab="all"; note.value="";
+    cur={seed:"",hit:null,photo:photo}; title=""; parts=[]; chatHistory=[]; taken={}; setChoices([]); tab="all"; note.value="";
     book.innerHTML=""; pages=[];
     var pg=buildPage({text:""}); pages.push(pg); book.appendChild(pg.el);
     pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.alt="Your photograph"; pg.img.src=photo;
