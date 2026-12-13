@@ -50,7 +50,7 @@ figcaption a{color:var(--mute)}
 .story .you{margin:0 0 1.3em;padding:8px 14px;border-left:2px solid var(--accent);font:400 14px/1.5 var(--ui);color:var(--mute)}
 .acts{display:flex;gap:8px;align-items:center}
 .page.drop article{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,137,58,.18)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .nav span{font-size:13px;color:var(--mute)}
 
 /* Next card */
@@ -113,12 +113,12 @@ figcaption a{color:var(--mute)}
       <div class="pills" id="pills"></div>
       <p class="ideas" id="ideas" aria-live="polite"></p>
     </section>
-    <div class="book" id="book" aria-live="polite"></div>
     <div class="nav">
       <button class="btn ghost" id="prev">Previous Page</button>
       <span id="ind">Page 1 of 1</span>
       <button class="btn ghost" id="nextPage">Next Page</button>
     </div>
+    <div class="book" id="book" aria-live="polite"></div>
 
     <div class="row noterow" id="noteRow" hidden>
       <input id="note" type="text" placeholder="Add a name or mood (optional)" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
@@ -428,7 +428,7 @@ figcaption a{color:var(--mute)}
       renderTabs(); renderPills();
       requestAnimationFrame(function(){
         goTo(pages.length-1,true);
-        if(book.getBoundingClientRect().top>window.innerHeight*0.5) book.scrollIntoView({behavior:"smooth",block:"start"});
+        var bar=prevB.parentNode; if(bar.getBoundingClientRect().top>window.innerHeight*0.5) bar.scrollIntoView({behavior:"smooth",block:"start"});
       });
       noteRow.hidden=true;
       illustrate(pg,[nr.imageQuery,title,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
