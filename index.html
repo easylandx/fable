@@ -17,7 +17,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);
   padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .wrap{max-width:680px;margin:0 auto}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 22px}
 h1{margin:0;font:600 26px/1.1 var(--ui);letter-spacing:-.02em}
 .btn{font:inherit;font-weight:500;color:#fff;background:var(--ink);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;transition:opacity .15s,border-color .15s}
 .btn:hover{opacity:.88}
@@ -48,6 +48,14 @@ figcaption a{color:var(--mute)}
 .story p{margin:0 0 1.1em;font:400 18px/1.75 var(--serif)}
 .story p:last-child{margin-bottom:0}
 .story .you{margin:0 0 1.3em;padding:8px 14px;border-left:2px solid var(--accent);font:400 14px/1.5 var(--ui);color:var(--mute)}
+.acts{display:flex;gap:8px;align-items:center}
+.page.drop article{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,137,58,.18)}
+.step{overflow:hidden}
+.step img{display:block;width:100%;max-height:300px;object-fit:cover;border-bottom:1px solid var(--line)}
+.step .in{padding:16px}
+.step label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.step input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+.step input:focus{border-color:var(--accent)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .nav span{font-size:13px;color:var(--mute)}
 
@@ -74,10 +82,25 @@ figcaption a{color:var(--mute)}
 <div class="wrap">
   <header>
     <h1>Fable</h1>
-    <button class="btn ghost" id="new">New story</button>
+    <div class="acts">
+      <button class="btn ghost" id="photoBtn" type="button">Your photo</button>
+      <button class="btn ghost" id="new" type="button">New story</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
   </header>
 
   <div class="status" id="status"></div>
+
+  <section class="card step" id="photoStep" hidden>
+    <img id="stepImg" alt="Your photograph">
+    <div class="in">
+      <label for="note">Your photograph is ready</label>
+      <div class="row">
+        <input id="note" type="text" placeholder="Add a name or mood (optional)" autocomplete="off" maxlength="200">
+        <button class="btn" id="go" type="button">Create story</button>
+      </div>
+    </div>
+  </section>
 
   <main id="bookWrap" hidden>
     <div class="book" id="book" aria-live="polite"></div>
@@ -139,7 +162,7 @@ figcaption a{color:var(--mute)}
   }
   function context(){ return (title?title+"\n\n":"")+parts.join("\n\n"); }
   function setBusy(b){
-    busy=b; sendBtn.disabled=b; $("new").disabled=b;
+    busy=b; sendBtn.disabled=b; $("new").disabled=b; $("photoBtn").disabled=b;
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
   }
   function loading(el,t){ el.hidden=false; el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
@@ -319,15 +342,16 @@ figcaption a{color:var(--mute)}
   }
 
   /* ---------- Opening: photo first, then a story written for it ---------- */
-  function storyRequest(seed,hit,angle){
-    var payload={mode:"story",prompt:seed,startAngle:angle};
-    if(hit) payload.photoDescription=describe(hit);
+  function storyRequest(seed,hit,angle,photo,note){
+    var payload;
+    if(photo){ payload={mode:"story",imageBase64:photo,prompt:note||""}; if(angle) payload.startAngle=angle; }
+    else { payload={mode:"story",prompt:seed,startAngle:angle}; if(hit) payload.photoDescription=describe(hit); }
     return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
   }
   function begin(){
     var id=++runId; used={};
     var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
-    bookWrap.hidden=true; setBusy(true); working.textContent="";
+    bookWrap.hidden=true; $("photoStep").hidden=true; setBusy(true); working.textContent="";
     loading(status,"Finding your opening scene…");
     findImage(seed).then(function(hit){
       if(id!==runId) return;
@@ -353,7 +377,7 @@ figcaption a{color:var(--mute)}
     if(busy) return;
     var id=runId; setBusy(true);
     loading(working,"Reframing your opening…");
-    storyRequest(cur.seed,cur.hit,angle).then(function(d){
+    storyRequest(cur.seed,cur.hit,angle,cur.photo,cur.note).then(function(d){
       if(id!==runId) return;
       title=d.title||title; parts=[d.story]; chatHistory=[]; aiChoices=d.choices;
       fillPage(pages[0],{title:title,text:d.story});
@@ -388,6 +412,69 @@ figcaption a{color:var(--mute)}
       if(!label) msg.value=instruction;
     }).then(function(){ setBusy(false); });
   }
+
+  /* ---------- Your own photo ---------- */
+  var fileIn=$("file"), step=$("photoStep"), note=$("note"), pending=null;
+
+  function resize(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), im=new Image();
+      im.onload=function(){
+        var w=im.naturalWidth,h=im.naturalHeight,sc=Math.min(1,768/Math.max(w,h));
+        var c=document.createElement("canvas"); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc));
+        var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.82));
+      };
+      im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error("image")); };
+      im.src=url;
+    });
+  }
+  function takePhoto(file){
+    if(!file||busy) return;
+    if(!/^image\//.test(file.type)){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; return; }
+    resize(file).then(function(u){
+      pending=u; $("stepImg").src=u; note.value="";
+      bookWrap.hidden=true; status.hidden=true; step.hidden=false;
+      step.scrollIntoView({behavior:"smooth",block:"start"}); note.focus({preventScroll:true});
+    }).catch(function(){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; });
+  }
+  function createFromPhoto(){
+    if(!pending||busy) return;
+    var photo=pending, n=note.value.trim(), id=++runId; used={};
+    step.hidden=true; setBusy(true); working.textContent="";
+    loading(status,"Reading your photograph…");
+    storyRequest("",null,"",photo,n).then(function(d){
+      if(id!==runId) return;
+      cur={seed:"",hit:null,photo:photo,note:n};
+      title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; aiChoices=d.choices; tab="all";
+      book.innerHTML=""; pages=[];
+      var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
+      pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.alt="Your photograph"; pg.img.src=photo;
+      pg.cap.textContent="Your photograph";
+      status.hidden=true; bookWrap.hidden=false;
+      goTo(0,false); updateNav(); renderTabs(); renderPills();
+      window.scrollTo({top:0});
+    }).catch(function(){
+      if(id===runId){ retry("Your photograph is ready. Let’s give the story another go.",createFromPhoto); }
+    }).then(function(){ if(id===runId) setBusy(false); });
+  }
+  $("photoBtn").onclick=function(){ if(!busy) fileIn.click(); };
+  fileIn.onchange=function(){ var f=fileIn.files&&fileIn.files[0]; fileIn.value=""; takePhoto(f); };
+  $("go").onclick=createFromPhoto;
+  note.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); createFromPhoto(); } });
+
+  /* Drag a photo onto Page 1 */
+  var depth=0;
+  function hasFiles(e){ return e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],"Files")>=0; }
+  function mark(on){ if(pages[0]) pages[0].el.classList.toggle("drop",on); }
+  document.addEventListener("dragenter",function(e){ if(hasFiles(e)){ depth++; mark(true); } });
+  document.addEventListener("dragleave",function(e){ if(hasFiles(e)){ depth=Math.max(0,depth-1); if(!depth) mark(false); } });
+  document.addEventListener("dragover",function(e){ if(hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("drop",function(e){
+    if(!hasFiles(e)) return;
+    e.preventDefault(); depth=0; mark(false);
+    var f=e.dataTransfer.files&&e.dataTransfer.files[0]; takePhoto(f);
+  });
 
   function submit(){ var t=msg.value.trim(); if(t) turn(t); }
   sendBtn.onclick=submit;
