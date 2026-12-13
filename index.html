@@ -138,11 +138,55 @@ figcaption a{color:var(--mute)}
     });
   }
 
-  QUICK.forEach(function(q){
-    var b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=q[0];
-    b.onclick=function(){ turn(q[1], q[0]); };
-    quick.appendChild(b);
-  });
+  function renderOptions(list){
+    quick.innerHTML="";
+    list.forEach(function(o){
+      var label=Array.isArray(o)?o[0]:o, instr=Array.isArray(o)?o[1]:"Continue the story: "+o;
+      var b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=label; b.disabled=busy;
+      b.onclick=function(){ turn(instr,label); };
+      quick.appendChild(b);
+    });
+  }
+  renderOptions(QUICK);
+
+  /* The Worker may wrap or nest its JSON; read it whichever way it arrives */
+  function parseLoose(t){
+    t=String(t).trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim();
+    if(t.charAt(0)==="{"){ try{ return JSON.parse(t); }catch(e){} }
+    return null;
+  }
+  function textOf(v){
+    if(v==null) return "";
+    if(typeof v==="string") return v;
+    if(Array.isArray(v)) return v.map(textOf).join("\n\n");
+    if(typeof v==="object") return textOf(v.story||v.text||v.content||v.body||v.reply||v.paragraphs||"");
+    return String(v);
+  }
+  function norm(d){
+    var out={title:"",story:"",imageQuery:""}, guard=0;
+    if(typeof d==="string") d=parseLoose(d)||{story:d};
+    while(d&&typeof d==="object"&&guard++<4){
+      if(d.title&&!out.title&&typeof d.title==="string") out.title=d.title;
+      if(d.imageQuery&&!out.imageQuery) out.imageQuery=String(d.imageQuery);
+      var inner=d.story!==undefined?d.story:(d.result||d.data||d.output);
+      if(typeof inner==="string"){ var p=parseLoose(inner); if(p){ d=p; continue; } out.story=inner; break; }
+      if(inner&&typeof inner==="object"&&!Array.isArray(inner)){ d=inner; continue; }
+      out.story=textOf(inner); break;
+    }
+    out.story=out.story.trim();
+    return out;
+  }
+  function normReply(d){
+    if(typeof d==="string"){ var p=parseLoose(d); return p?normReply(p):{reply:d,imageQuery:""}; }
+    var r=d&&(d.reply!==undefined?d.reply:(d.message||d.text||d.content||d.result));
+    if(typeof r==="string"){ var q=parseLoose(r); if(q) return normReply(q); }
+    return {reply:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):""};
+  }
+  function fetchOptions(id){
+    post({mode:"chat",storyContext:context(),messages:[{role:"user",content:"Suggest three short ways this story could continue next, each under 8 words. Reply with only one line in exactly this form: OPTIONS: first | second | third"}]})
+      .then(function(d){ if(id!==runId) return; var r=splitReply(normReply(d).reply); if(r.opts.length) renderOptions(r.opts); })
+      .catch(function(){});
+  }
 
   /* Opening story: random, no questions asked */
   function begin(){
@@ -152,11 +196,12 @@ figcaption a{color:var(--mute)}
     loading("Your story is beginning…");
     post({mode:"story",prompt:seed}).then(function(d){
       if(id!==runId) return;
-      if(!d||!d.story) throw new Error("empty");
+      d=norm(d); if(!d.story) throw new Error("empty");
       title=d.title||""; storyParts=[String(d.story)]; chatHistory=[]; used={};
       $("title").textContent=title; body.innerHTML=""; $("fig").hidden=true;
       addParas(d.story,false);
       status.hidden=true; result.hidden=false; next.hidden=false;
+      renderOptions(QUICK); fetchOptions(id);
       if(d.imageQuery) loadImage(d.imageQuery,function(h){ if(id===runId) fillFigure($("fig"),$("img"),$("cap"),h,d.imageQuery); });
     }).catch(function(){
       if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
@@ -164,11 +209,13 @@ figcaption a{color:var(--mute)}
   }
 
   /* Each message brings a new passage and a new image */
-  var IMG_RULE=" Finish your reply with one last line in exactly this form: IMAGE: followed by 3 to 5 plain words describing a real photograph that matches this new scene.";
+  var IMG_RULE=" Then add two final lines in exactly this form. First: IMAGE: followed by 3 to 5 plain words describing a real photograph that matches this new scene. Second: OPTIONS: followed by three different short ways the story could continue next (under 8 words each), separated by | characters.";
   var STOP="there their about which would could should where while these those through again because before after into over under around never always every another something someone".split(" ");
 
   function splitReply(raw){
-    var q="", text=String(raw).replace(/(?:^|\n)\s*\**IMAGE:?\**:?\s*(.+)\s*$/i,function(_,m){ q=m.replace(/[*"\[\]]/g,"").trim(); return ""; }).trim();
+    var q="", opts=[], text=String(raw);
+    text=text.replace(/^\s*[*_]*OPTIONS:?[*_]*:?\s*(.+)$/im,function(_,m){ opts=m.replace(/[*_"\[\]]/g,"").split("|").map(function(x){return x.trim();}).filter(Boolean).slice(0,4); return ""; });
+    text=text.replace(/^\s*[*_]*IMAGE:?[*_]*:?\s*(.+)$/im,function(_,m){ q=m.replace(/[*_"\[\]]/g,"").trim(); return ""; }).trim();
     if(!q){
       var counts={};
       text.toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).forEach(function(w){
@@ -176,7 +223,7 @@ figcaption a{color:var(--mute)}
       });
       q=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x]||y.length-x.length;}).slice(0,3).join(" ");
     }
-    return {text:text,query:q};
+    return {text:text,query:q,opts:opts};
   }
 
   function turn(instruction, label){
@@ -191,8 +238,9 @@ figcaption a{color:var(--mute)}
     wait.scrollIntoView({behavior:"smooth",block:"center"});
     chatHistory.push({role:"user",content:sent});
     post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
-      if(!d||!d.reply) throw new Error("empty");
-      var r=splitReply(d.reply), q=d.imageQuery||r.query;
+      var nr=normReply(d); if(!nr.reply) throw new Error("empty");
+      var r=splitReply(nr.reply), q=nr.imageQuery||r.query;
+      if(r.opts.length) renderOptions(r.opts);
       wait.remove();
       var slot=document.createElement("div"); wrap.appendChild(slot);
       var tmp=document.createElement("div"); var keep=body; body=tmp; addParas(r.text,true); body=keep;
