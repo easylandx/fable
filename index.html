@@ -50,17 +50,16 @@ figcaption a{color:var(--mute)}
 .story .you{margin:0 0 1.3em;padding:8px 14px;border-left:2px solid var(--accent);font:400 14px/1.5 var(--ui);color:var(--mute)}
 .acts{display:flex;gap:8px;align-items:center}
 .page.drop article{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,137,58,.18)}
-.step{overflow:hidden}
-.step img{display:block;width:100%;max-height:300px;object-fit:cover;border-bottom:1px solid var(--line)}
-.step .in{padding:16px}
-.step label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
-.step input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
-.step input:focus{border-color:var(--accent)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .nav span{font-size:13px;color:var(--mute)}
 
 /* Next card */
 .next{margin-top:14px;padding:16px}
+.pill.ai{border-color:rgba(184,137,58,.55)}
+.noterow{margin-top:8px}
+.noterow input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;outline:none}
+.noterow input:focus{border-color:var(--accent)}
+.story .status{padding:12px 0}
 .next label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
 .row{display:flex;gap:8px}
 .next input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
@@ -98,17 +97,6 @@ figcaption a{color:var(--mute)}
 
   <div class="status" id="status"></div>
 
-  <section class="card step" id="photoStep" hidden>
-    <img id="stepImg" alt="Your photograph">
-    <div class="in">
-      <label for="note">Your photograph is ready</label>
-      <div class="row">
-        <input id="note" type="text" placeholder="Add a name or mood (optional)" autocomplete="off" maxlength="200">
-        <button class="btn" id="go" type="button">Create story</button>
-      </div>
-    </div>
-  </section>
-
   <main id="bookWrap" hidden>
     <div class="book" id="book" aria-live="polite"></div>
     <div class="nav">
@@ -118,7 +106,12 @@ figcaption a{color:var(--mute)}
     </div>
     <div class="working" id="working" aria-live="polite"></div>
 
-    <section class="card next">
+    <div class="row noterow" id="noteRow" hidden>
+      <input id="note" type="text" placeholder="Add a name or mood (optional)" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
+      <button class="btn ghost" id="rewrite" type="button">Rewrite opening</button>
+    </div>
+
+    <section class="card next" id="nextCard">
       <label for="msg">What happens next?</label>
       <div class="row">
         <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
@@ -140,13 +133,37 @@ figcaption a{color:var(--mute)}
   var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room"];
   var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
 
+  var BEGIN = [
+    ["Go back to the earliest moment","Take the story back to its earliest moment and continue from there."],
+    ["Reveal how this began","Reveal the back-story behind how all of this began."],
+    ["Zoom in on the opening detail","Return to the smallest detail of the opening and continue from it."],
+    ["Open with a sudden arrival","Continue the story with a sudden arrival."],
+    ["Recall a childhood memory","Continue the story with a childhood memory that explains this moment."]
+  ];
+  var SCENE = [
+    ["Add a twist","Continue the story with a surprising twist."],
+    ["Slow the moment down","Continue the story, lingering on the moment and its details."],
+    ["Change the weather","Continue the story as the weather turns and reshapes the scene."],
+    ["Jump ahead in time","Continue the story some time later."],
+    ["Move somewhere new","Continue the story in a new place."]
+  ];
+  var CHARS = [
+    ["Meet someone new","Continue the story by introducing a new character."],
+    ["Hear a character’s thoughts","Continue the story with a character’s inner thoughts."],
+    ["Share a secret","Continue the story by revealing a character’s secret."],
+    ["Let two characters talk","Continue the story with a conversation between two characters."],
+    ["Switch point of view","Continue the story through another character’s eyes."]
+  ];
+  var EXTRA = {all:BEGIN.slice(0,2).concat(SCENE.slice(0,2),CHARS.slice(0,2)), begin:BEGIN, scene:SCENE, chars:CHARS};
+  function token(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
   /* Tabs show positions within the Worker's six choices (null = all of them) */
   var TABS = [["all","All",null],["begin","Beginning & Origin",[0,1]],["scene","Scene Moves",[3,4]],["chars","Characters",[2,5]]];
 
   var $ = function(id){return document.getElementById(id)};
   var status=$("status"), bookWrap=$("bookWrap"), book=$("book"), msg=$("msg"), sendBtn=$("send"),
-      pillsEl=$("pills"), tabsEl=$("tabs"), refreshB=$("refresh"), ideasEl=$("ideas"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
-  var title="", parts=[], chatHistory=[], pages=[], ideas=[], ideasGen=0, gathering=false, tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
+      pillsEl=$("pills"), nextCard=$("nextCard"), noteRow=$("noteRow"), note=$("note"), rewriteB=$("rewrite"), tabsEl=$("tabs"), refreshB=$("refresh"), ideasEl=$("ideas"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
+  var title="", parts=[], chatHistory=[], pages=[], ideas=[], tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
 
   function post(payload){
     return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
@@ -154,7 +171,7 @@ figcaption a{color:var(--mute)}
   }
   function context(){ return (title?title+"\n\n":"")+parts.join("\n\n"); }
   function setBusy(b){
-    busy=b; sendBtn.disabled=b; $("new").disabled=b; $("photoBtn").disabled=b; refreshB.disabled=b;
+    busy=b; sendBtn.disabled=b; refreshB.disabled=b; rewriteB.disabled=b;
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
   }
   function loading(el,t){ el.hidden=false; el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
@@ -200,7 +217,7 @@ figcaption a{color:var(--mute)}
   }
   function normReply(d){
     if(typeof d==="string"){ var p=parseLoose(d); return p?normReply(p):{passage:d.trim(),imageQuery:"",choices:[]}; }
-    var r=d&&(d.passage!==undefined?d.passage:(d.reply!==undefined?d.reply:(d.message||d.text||d.content||d.result)));
+    var r=d&&(d.passage||d.story||d.reply||d.message||d.text||d.content||d.result);
     if(typeof r==="string"){ var q=parseLoose(r); if(q){ var inner=normReply(q); if(!inner.choices.length) inner.choices=cleanChoices(d.choices); return inner; } }
     return {passage:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):"",choices:cleanChoices(d&&d.choices)};
   }
@@ -254,7 +271,7 @@ figcaption a{color:var(--mute)}
     if(!hit) return;
     var m=hit.info.extmetadata||{};
     var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
-    var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
+    var lic=plain(m.LicenseShortName&&m.LicenseShortName.value).replace(/^no restrictions$/i,"Free to use");
     pg.img.onload=function(){ pg.fig.hidden=false; };
     pg.img.onerror=function(){ pg.fig.hidden=true; };
     pg.img.alt=describe(hit)||q;
@@ -308,23 +325,18 @@ figcaption a{color:var(--mute)}
   nextB.onclick=function(){ goTo(index()+1,true); };
   window.addEventListener("resize",function(){ goTo(index(),false); });
   document.addEventListener("keydown",function(e){
-    if(e.target===msg) return;
+    if(e.target===msg||e.target===note) return;
     if(e.key==="ArrowLeft") goTo(index()-1,true);
     if(e.key==="ArrowRight") goTo(index()+1,true);
   });
 
   /* ---------- Choices: only what the Worker wrote for this story ---------- */
-  /* Each choice remembers its place in its set of six, which decides its tab */
-  function addChoices(list){
-    list.forEach(function(text,i){
-      var seen=ideas.some(function(x){return x.text.toLowerCase()===text.toLowerCase();});
-      if(!seen&&ideas.length<12) ideas.push({text:text,slot:i});
-    });
-  }
-  function setChoices(list){ ideasGen++; gathering=false; ideas=[]; addChoices(list); }
+  /* Each story choice keeps its place in the set of six, which decides its tab */
+  function setChoices(list){ ideas=list.map(function(text,i){return {text:text,slot:i};}); }
   function visibleChoices(){
     var map=TABS.filter(function(t){return t[0]===tab;})[0][2];
-    return ideas.filter(function(x){return !map||map.indexOf(x.slot)>=0;}).map(function(x){return x.text;});
+    var own=ideas.filter(function(x){return !map||map.indexOf(x.slot)>=0;}).map(function(x){return {label:x.text,send:x.text,ai:true};});
+    return own.concat(EXTRA[tab].map(function(o){return {label:o[0],send:o[1]};}));
   }
   function renderTabs(){
     tabsEl.innerHTML="";
@@ -337,61 +349,44 @@ figcaption a{color:var(--mute)}
   }
   function renderPills(){
     pillsEl.innerHTML="";
-    var list=visibleChoices();
-    list.forEach(function(c){
-      var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=c; b.disabled=busy;
-      b.onclick=function(){ turn(c,c); };
+    visibleChoices().forEach(function(o){
+      var b=document.createElement("button"); b.className=o.ai?"pill ai":"pill"; b.type="button"; b.textContent=o.label; b.disabled=busy;
+      b.onclick=function(){ turn(o.send,o.label); };
       pillsEl.appendChild(b);
     });
-    ideasEl.textContent=gathering?"Gathering more ideas…":(list.length?"":"Tap “Refresh ideas” for new directions, or write your own above.");
+    ideasEl.textContent="";
   }
 
-  /* Ask for new angles; the passage in the reply is set aside, so the story stays as it is */
-  function askIdeas(){
+  /* A new refreshSeed asks for new angles; the passage in the reply is set aside */
+  function refreshIdeas(){
+    if(busy) return;
+    var id=runId;
     var ask="Reader request: keep the story exactly where it is and offer six fresh continuation choices, "+
       "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
       "one about a character, two scene moves, one more about a character. Keep your passage to one short sentence."+
       (ideas.length?" Explore directions other than these: "+ideas.map(function(x){return x.text;}).join(" | "):"");
-    return post({mode:"chat",storyContext:context(),messages:chatHistory.concat([{role:"user",content:ask}])})
-      .then(function(d){ var c=normReply(d).choices; if(!c.length) throw new Error("empty"); return c; });
-  }
-  /* Quietly gather another set in the background so there are plenty to pick from */
-  function topUp(tries){
-    var gen=ideasGen, id=runId;
-    if(ideas.length>=10||!tries){ gathering=false; renderPills(); return; }
-    gathering=true; renderPills();
-    askIdeas().then(function(c){
-      if(gen!==ideasGen||id!==runId) return;
-      addChoices(c); topUp(tries-1);
-    }).catch(function(){
-      if(gen!==ideasGen||id!==runId) return;
-      gathering=false; renderPills();
-    });
-  }
-  function refreshIdeas(){
-    if(busy) return;
-    var id=runId;
     setBusy(true); refreshB.textContent="Refreshing…"; ideasEl.textContent="Gathering new directions…";
-    askIdeas().then(function(c){
+    post({mode:"chat",storyContext:context(),messages:chatHistory.concat([{role:"user",content:ask}]),refreshSeed:token()}).then(function(d){
       if(id!==runId) return;
-      setChoices(c); topUp(1);
+      var fresh=normReply(d).choices; if(!fresh.length) throw new Error("empty");
+      setChoices(fresh); renderPills();
     }).catch(function(){
       if(id===runId) ideasEl.textContent="Fresh ideas are still brewing. Tap “Refresh ideas” once more.";
-    }).then(function(){ refreshB.textContent="↻ Refresh ideas"; setBusy(false); });
+    }).then(function(){ refreshB.textContent="↻ Refresh ideas"; if(id===runId) setBusy(false); });
   }
   refreshB.onclick=refreshIdeas;
 
   /* ---------- Opening: photo first, then a story written for it ---------- */
   function storyRequest(seed,hit,angle,photo,note){
-    var payload;
-    if(photo){ payload={mode:"story",imageBase64:photo,prompt:note||""}; if(angle) payload.startAngle=angle; }
-    else { payload={mode:"story",prompt:seed,startAngle:angle}; if(hit) payload.photoDescription=describe(hit); }
+    var payload={mode:"story",prompt:photo?(note||""):seed,startAngle:angle,refreshSeed:token()};
+    if(hit) payload.photoDescription=describe(hit);
+    if(photo) payload.imageBase64=photo;
     return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
   }
   function begin(){
     var id=++runId; used={};
     var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
-    bookWrap.hidden=true; $("photoStep").hidden=true; setBusy(true); working.textContent="";
+    bookWrap.hidden=true; setBusy(true); working.textContent="";
     loading(status,"Finding your opening scene…");
     findImage(seed).then(function(hit){
       if(id!==runId) return;
@@ -402,10 +397,10 @@ figcaption a{color:var(--mute)}
         title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; setChoices(d.choices); tab="all";
         book.innerHTML=""; pages=[];
         var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
-        status.hidden=true; bookWrap.hidden=false;
+        status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
         if(hit) fillFigure(pg,hit,seed);
         else if(d.imageQuery) findImage(d.imageQuery).then(function(h){ if(id===runId) fillFigure(pg,h,d.imageQuery); });
-        goTo(0,false); updateNav(); renderTabs(); renderPills(); topUp(2);
+        goTo(0,false); updateNav(); renderTabs(); renderPills();
         window.scrollTo({top:0});
       });
     }).catch(function(){
@@ -429,18 +424,19 @@ figcaption a{color:var(--mute)}
       setChoices(nr.choices); tab="all";
       var pg=buildPage({text:nr.passage,note:shown}); pages.push(pg); book.appendChild(pg.el);
       working.textContent="";
-      renderTabs(); renderPills(); topUp(2);
+      renderTabs(); renderPills();
       requestAnimationFrame(function(){ goTo(pages.length-1,true); });
+      noteRow.hidden=true;
       illustrate(pg,[nr.imageQuery,title,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
     }).catch(function(){
       chatHistory.pop();
       working.textContent="The narrator is gathering their thoughts. Send your message once more.";
       if(!label) msg.value=instruction;
-    }).then(function(){ setBusy(false); });
+    }).then(function(){ if(id===runId) setBusy(false); });
   }
 
   /* ---------- Your own photo ---------- */
-  var fileIn=$("file"), step=$("photoStep"), note=$("note"), pending=null;
+  var fileIn=$("file");
 
   function resize(file){
     return new Promise(function(res,rej){
@@ -456,38 +452,52 @@ figcaption a{color:var(--mute)}
     });
   }
   function takePhoto(file){
-    if(!file||busy) return;
+    if(!file) return;
     if(!/^image\//.test(file.type)){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; return; }
-    resize(file).then(function(u){
-      pending=u; $("stepImg").src=u; note.value="";
-      bookWrap.hidden=true; status.hidden=true; step.hidden=false;
-      step.scrollIntoView({behavior:"smooth",block:"start"}); note.focus({preventScroll:true});
-    }).catch(function(){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; });
+    resize(file).then(openFromPhoto).catch(function(){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; });
   }
-  function createFromPhoto(){
-    if(!pending||busy) return;
-    var photo=pending, n=note.value.trim(), id=++runId; used={};
-    step.hidden=true; setBusy(true); working.textContent="";
-    loading(status,"Reading your photograph…");
-    storyRequest("",null,"",photo,n).then(function(d){
+  function openFromPhoto(photo){
+    var id=++runId; used={};
+    cur={seed:"",hit:null,photo:photo}; title=""; parts=[]; chatHistory=[]; setChoices([]); tab="all"; note.value="";
+    book.innerHTML=""; pages=[];
+    var pg=buildPage({text:""}); pages.push(pg); book.appendChild(pg.el);
+    pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.alt="Your photograph"; pg.img.src=photo;
+    pg.cap.textContent="Your photograph";
+    status.hidden=true; bookWrap.hidden=false; working.textContent="";
+    goTo(0,false); updateNav(); window.scrollTo({top:0});
+    writePhotoStory(id);
+  }
+  function writePhotoStory(id){
+    var pg=pages[0];
+    setBusy(true); nextCard.hidden=true; noteRow.hidden=true;
+    loading(pg.story,"Reading your photograph…");
+    storyRequest("",null,DEFAULT_ANGLE,cur.photo,"").then(function(d){
       if(id!==runId) return;
-      cur={seed:"",hit:null,photo:photo,note:n};
-      title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; setChoices(d.choices); tab="all";
-      book.innerHTML=""; pages=[];
-      var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
-      pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.alt="Your photograph"; pg.img.src=photo;
-      pg.cap.textContent="Your photograph";
-      status.hidden=true; bookWrap.hidden=false;
-      goTo(0,false); updateNav(); renderTabs(); renderPills(); topUp(2);
-      window.scrollTo({top:0});
+      title=d.title||"Your story"; parts=[d.story]; setChoices(d.choices);
+      fillPage(pg,{title:title,text:d.story});
+      nextCard.hidden=false; noteRow.hidden=false; renderTabs(); renderPills();
     }).catch(function(){
-      if(id===runId){ retry("Your photograph is ready. Let’s give the story another go.",createFromPhoto); }
+      if(id!==runId) return;
+      pg.story.innerHTML='<div class="status">Your photograph is ready. Let’s give the story another go.<br><button class="btn ghost" type="button">Try again</button></div>';
+      pg.story.querySelector("button").onclick=function(){ writePhotoStory(id); };
     }).then(function(){ if(id===runId) setBusy(false); });
   }
-  $("photoBtn").onclick=function(){ if(!busy) fileIn.click(); };
+  function rewriteOpening(){
+    var n=note.value.trim(), id=runId;
+    if(busy||!n) return;
+    setBusy(true); loading(working,"Reframing your opening…");
+    storyRequest("",null,DEFAULT_ANGLE,cur.photo,n).then(function(d){
+      if(id!==runId) return;
+      title=d.title||title; parts=[d.story]; chatHistory=[]; setChoices(d.choices);
+      fillPage(pages[0],{title:title,text:d.story}); working.textContent=""; renderPills();
+    }).catch(function(){
+      if(id===runId) working.textContent="The narrator is gathering their thoughts. Tap “Rewrite opening” once more.";
+    }).then(function(){ if(id===runId) setBusy(false); });
+  }
+  $("photoBtn").onclick=function(){ fileIn.click(); };
   fileIn.onchange=function(){ var f=fileIn.files&&fileIn.files[0]; fileIn.value=""; takePhoto(f); };
-  $("go").onclick=createFromPhoto;
-  note.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); createFromPhoto(); } });
+  rewriteB.onclick=rewriteOpening;
+  note.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); rewriteOpening(); } });
 
   /* Drag a photo onto Page 1 */
   var depth=0;
