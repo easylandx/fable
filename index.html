@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fable</title>
-<meta name="description" content="Fable opens with a story, then keeps writing it with you as you chat.">
+<meta name="description" content="Fable opens a story from a real photograph and keeps writing it page by page as you choose where it goes.">
 <meta name="theme-color" content="#F7F6F2">
 <style>
 :root{
@@ -21,42 +21,53 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
 h1{margin:0;font:600 26px/1.1 var(--ui);letter-spacing:-.02em}
 .btn{font:inherit;font-weight:500;color:#fff;background:var(--ink);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;transition:opacity .15s,border-color .15s}
 .btn:hover{opacity:.88}
-.btn:disabled{opacity:.45;cursor:default}
+.btn:disabled{opacity:.4;cursor:default}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-size:14px}
-.btn.ghost:hover{opacity:1;border-color:var(--accent)}
+.btn.ghost:hover:not(:disabled){opacity:1;border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .status{padding:56px 0;text-align:center;color:var(--mute);font-size:15px}
 .status .btn{margin-left:8px}
+.working{padding:10px 0 0;text-align:center;color:var(--mute);font-size:14px;min-height:30px}
 .dots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:p 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes p{0%,80%,100%{opacity:.25}40%{opacity:1}}
-article{overflow:hidden}
+
+/* Book */
+.book{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}
+.book::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 1px}
+.page article{overflow:hidden}
 figure{margin:0;border-bottom:1px solid var(--line);background:var(--bg)}
 figure img{display:block;width:100%;max-height:420px;object-fit:cover}
 figcaption{padding:8px 16px;font-size:12px;color:var(--mute)}
 figcaption a{color:var(--mute)}
-.story{padding:28px 22px 32px}
-.story h2{margin:0 0 20px;font:400 30px/1.2 var(--serif);letter-spacing:-.01em}
+.story{padding:26px 22px 32px}
+.story h2{margin:0 0 18px;font:400 30px/1.2 var(--serif);letter-spacing:-.01em}
 .story p{margin:0 0 1.1em;font:400 18px/1.75 var(--serif)}
-.story .you{margin:1.6em 0 1.2em;padding:8px 14px;border-left:2px solid var(--accent);font:400 15px/1.5 var(--ui);color:var(--mute)}
-.story figure.inline{margin:0 0 1.2em;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.story .pending{color:var(--mute);font:400 15px var(--ui)}
-.story p.new,.story .you.new{animation:in .5s ease-out}
-@keyframes in{from{opacity:0}to{opacity:1}}
-.next{margin-top:16px;padding:16px}
+.story p:last-child{margin-bottom:0}
+.story .you{margin:0 0 1.3em;padding:8px 14px;border-left:2px solid var(--accent);font:400 14px/1.5 var(--ui);color:var(--mute)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.nav span{font-size:13px;color:var(--mute)}
+
+/* Next card */
+.next{margin-top:14px;padding:16px}
 .next label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
 .row{display:flex;gap:8px}
 .next input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
 .next input:focus{border-color:var(--accent)}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;transition:border-color .15s,background .15s}
-.chip:hover{border-color:var(--accent);background:var(--bg)}
-.chip:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:4px;margin:16px 0 4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font:inherit;font-size:14px;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{font:inherit;font-size:14px;line-height:1.3;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.pill:hover:not(:disabled){border-color:var(--accent);background:var(--bg)}
+.pill:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -68,75 +79,77 @@ figcaption a{color:var(--mute)}
 
   <div class="status" id="status"></div>
 
-  <article class="card" id="result" hidden>
-    <figure id="fig" hidden>
-      <img id="img" alt="">
-      <figcaption id="cap"></figcaption>
-    </figure>
-    <div class="story">
-      <h2 id="title"></h2>
-      <div id="body"></div>
+  <main id="bookWrap" hidden>
+    <div class="book" id="book" aria-live="polite"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">Previous Page</button>
+      <span id="ind">Page 1 of 1</span>
+      <button class="btn ghost" id="nextPage">Next Page</button>
     </div>
-  </article>
+    <div class="working" id="working" aria-live="polite"></div>
 
-  <section class="card next" id="next" hidden>
-    <label for="msg">What happens next?</label>
-    <div class="row">
-      <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
-      <button class="btn" id="send">Send</button>
-    </div>
-    <div class="quick" id="quick"></div>
-  </section>
+    <section class="card next">
+      <label for="msg">What happens next?</label>
+      <div class="row">
+        <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
+        <button class="btn" id="send">Send</button>
+      </div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="pills" id="pills"></div>
+    </section>
+  </main>
 </div>
 
 <script>
 (function(){
   var WORKER = "https://fable.paniaguai.workers.dev";
-  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","old library reading room","canal boats morning fog","windmill field sunrise"];
-  var QUICK = [
-    ["Keep going","Continue the story where it left off."],
-    ["Add a twist","Continue the story with a surprising twist."],
-    ["Meet someone new","Continue the story by introducing a new character."],
-    ["Slow it down","Continue the story, lingering on the scene and its details."]
+  var SEEDS = ["historic lighthouse storm","vintage steam train winter","old bookshop interior","botanical glasshouse","stone bridge mist","observatory telescope night","mediterranean harbor boats","clocktower square dusk","mountain village snow chapel","canal boats morning fog","windmill field sunrise","old library reading room"];
+  var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
+
+  /* [label, instruction sent to the narrator] */
+  var BEGIN = [
+    ["Begin right at the earliest moment","Take the story back to the earliest moment and continue from there."],
+    ["Zoom in on the opening detail","Zoom in on the smallest opening detail and continue from it."],
+    ["Speak the first line of dialogue","Continue the story with the very first line of dialogue spoken."],
+    ["Reveal the back-story behind how this began","Reveal the back-story behind how all of this began."],
+    ["Start from another character’s eyes","Continue the story through another character’s eyes."],
+    ["Open with a sudden arrival","Continue the story with a sudden arrival."],
+    ["Set a calmer opening mood","Continue the story in a calmer, gentler mood."]
   ];
+  var SCENE = [
+    ["Add a twist","Continue the story with a surprising twist."],
+    ["Slow the moment down","Continue the story, lingering on the moment and its details."]
+  ];
+  var CHARS = [
+    ["Meet someone new","Continue the story by introducing a new character."],
+    ["Hear a character’s thoughts","Continue the story with a character’s inner thoughts."],
+    ["Give a character a secret","Continue the story by revealing a character’s secret."],
+    ["Let two characters talk","Continue the story with a conversation between two characters."]
+  ];
+  var TABS = [["all","All"],["begin","Beginning & Origin"],["scene","Scene Moves"],["chars","Characters"]];
+
   var $ = function(id){return document.getElementById(id)};
-  var status=$("status"), result=$("result"), next=$("next"), body=$("body"), msg=$("msg"), sendBtn=$("send"), quick=$("quick");
-  var title="", storyParts=[], chatHistory=[], busy=false, runId=0, used={};
+  var status=$("status"), bookWrap=$("bookWrap"), book=$("book"), msg=$("msg"), sendBtn=$("send"),
+      pillsEl=$("pills"), tabsEl=$("tabs"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
+  var title="", parts=[], chatHistory=[], pages=[], aiChoices=[], tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
 
   function post(payload){
     return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); });
   }
-  function context(){ return (title?title+"\n\n":"")+storyParts.join("\n\n"); }
+  function context(){ return (title?title+"\n\n":"")+parts.join("\n\n"); }
   function setBusy(b){
     busy=b; sendBtn.disabled=b; $("new").disabled=b;
-    quick.querySelectorAll("button").forEach(function(x){x.disabled=b;});
+    pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
   }
-  function loading(t){ status.hidden=false; status.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
+  function loading(el,t){ el.hidden=false; el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
   function retry(t,fn){
     status.hidden=false; status.textContent=t;
     var b=document.createElement("button"); b.className="btn ghost"; b.textContent="Try again"; b.onclick=fn;
     status.appendChild(b);
   }
-  function addParas(text,isNew){
-    String(text).split(/\n+/).forEach(function(par){
-      par=par.trim(); if(!par) return;
-      var p=document.createElement("p"); if(isNew) p.className="new"; p.textContent=par; body.appendChild(p);
-    });
-  }
 
-  function renderOptions(list){
-    quick.innerHTML="";
-    list.forEach(function(o){
-      var label=Array.isArray(o)?o[0]:o, instr=Array.isArray(o)?o[1]:o;
-      var b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=label; b.disabled=busy;
-      b.onclick=function(){ turn(instr,label); };
-      quick.appendChild(b);
-    });
-  }
-  renderOptions(QUICK);
-
-  /* Read the Worker's JSON whichever way it arrives */
+  /* ---------- Worker JSON, read whichever way it arrives ---------- */
   function parseLoose(t){
     t=String(t).trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim();
     if(t.charAt(0)==="{"){ try{ return JSON.parse(t); }catch(e){} }
@@ -150,7 +163,7 @@ figcaption a{color:var(--mute)}
     return String(v);
   }
   function cleanChoices(c){
-    return Array.isArray(c)?c.map(function(x){return textOf(x).trim();}).filter(Boolean).slice(0,3):[];
+    return Array.isArray(c)?c.map(function(x){return textOf(x).trim();}).filter(Boolean).slice(0,6):[];
   }
   function norm(d){
     var out={title:"",story:"",imageQuery:"",choices:[]}, guard=0;
@@ -174,18 +187,18 @@ figcaption a{color:var(--mute)}
     return {passage:textOf(r).trim(),imageQuery:d&&d.imageQuery?String(d.imageQuery):"",choices:cleanChoices(d&&d.choices)};
   }
 
-  /* Wikimedia Commons: first unused JPG/PNG/WebP result, with its description */
+  /* ---------- Wikimedia Commons ---------- */
   function commons(q){
     var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
       "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
     return fetch(url).then(function(r){return r.json();}).then(function(j){
-      var pages=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];
-      pages.sort(function(a,b){return (a.index||0)-(b.index||0);});
-      for(var i=0;i<pages.length;i++){
-        var ii=pages[i].imageinfo&&pages[i].imageinfo[0];
+      var list=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];
+      list.sort(function(a,b){return (a.index||0)-(b.index||0);});
+      for(var i=0;i<list.length;i++){
+        var ii=list[i].imageinfo&&list[i].imageinfo[0];
         if(!ii||used[ii.url]) continue;
         var src=ii.thumburl||ii.url||"";
-        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii,fileTitle:pages[i].title||""};
+        if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii,fileTitle:list[i].title||""};
       }
       return null;
     });
@@ -195,7 +208,7 @@ figcaption a{color:var(--mute)}
     var m=hit.info.extmetadata||{};
     var d=plain(m.ImageDescription&&m.ImageDescription.value);
     if(d.length<8) d=plain(m.ObjectName&&m.ObjectName.value);
-    if(d.length<8) d=hit.fileTitle.replace(/^File:/i,"").replace(/\.[a-z0-9]+$/i,"").replace(/[_]+/g," ").trim();
+    if(d.length<8) d=hit.fileTitle.replace(/^File:/i,"").replace(/\.[a-z0-9]+$/i,"").replace(/_+/g," ").trim();
     return d.slice(0,300);
   }
   function findImage(q){
@@ -205,79 +218,173 @@ figcaption a{color:var(--mute)}
       return commons(words.slice(0,2).join(" "));
     }).then(function(hit){ if(hit) used[hit.info.url]=1; return hit; }).catch(function(){ return null; });
   }
-  function loadImage(q,cb){ findImage(q).then(function(h){ if(h) cb(h); }); }
-  function fillFigure(fig,img,cap,hit,q){
+  function fillFigure(pg,hit,q){
     if(!hit) return;
     var m=hit.info.extmetadata||{};
     var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
     var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
-    img.onload=function(){ fig.hidden=false; };
-    img.onerror=function(){ fig.hidden=true; };
-    img.alt=describe(hit)||q;
-    img.src=hit.src;
-    cap.textContent="";
+    pg.img.onload=function(){ pg.fig.hidden=false; };
+    pg.img.onerror=function(){ pg.fig.hidden=true; };
+    pg.img.alt=describe(hit)||q;
+    pg.img.src=hit.src;
+    pg.cap.textContent="";
     var a=document.createElement("a");
     a.href=hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
     a.textContent="Photo: "+artist;
-    cap.appendChild(a);
-    cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
+    pg.cap.appendChild(a);
+    pg.cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
   }
 
-  /* Opening: photo first, then a story written for that photo */
+  /* ---------- Book ---------- */
+  function paras(into,text){
+    String(text).split(/\n+/).forEach(function(t){
+      t=t.trim(); if(!t) return;
+      var p=document.createElement("p"); p.textContent=t; into.appendChild(p);
+    });
+  }
+  function buildPage(opts){
+    var wrap=document.createElement("div"); wrap.className="page";
+    var art=document.createElement("article"); art.className="card"; wrap.appendChild(art);
+    var fig=document.createElement("figure"); fig.hidden=true;
+    var img=document.createElement("img"), cap=document.createElement("figcaption");
+    fig.appendChild(img); fig.appendChild(cap); art.appendChild(fig);
+    var st=document.createElement("div"); st.className="story"; art.appendChild(st);
+    var pg={el:wrap,fig:fig,img:img,cap:cap,story:st};
+    fillPage(pg,opts);
+    return pg;
+  }
+  function fillPage(pg,opts){
+    pg.story.innerHTML="";
+    if(opts.title){ var h=document.createElement("h2"); h.textContent=opts.title; pg.story.appendChild(h); }
+    if(opts.note){ var n=document.createElement("div"); n.className="you"; n.textContent=opts.note; pg.story.appendChild(n); }
+    paras(pg.story,opts.text);
+  }
+  function index(){ return Math.max(0,Math.min(pages.length-1,Math.round(book.scrollLeft/(book.clientWidth||1)))); }
+  function updateNav(){
+    var i=index();
+    ind.textContent="Page "+(i+1)+" of "+pages.length;
+    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1;
+  }
+  function goTo(i,smooth){
+    i=Math.max(0,Math.min(pages.length-1,i));
+    book.scrollTo({left:i*book.clientWidth,behavior:smooth?"smooth":"auto"});
+    setTimeout(updateNav,smooth?420:0);
+  }
+  var tick=0;
+  book.addEventListener("scroll",function(){ cancelAnimationFrame(tick); tick=requestAnimationFrame(function(){ updateNav(); }); },{passive:true});
+  prevB.onclick=function(){ goTo(index()-1,true); };
+  nextB.onclick=function(){ goTo(index()+1,true); };
+  window.addEventListener("resize",function(){ goTo(index(),false); });
+  document.addEventListener("keydown",function(e){
+    if(e.target===msg) return;
+    if(e.key==="ArrowLeft") goTo(index()-1,true);
+    if(e.key==="ArrowRight") goTo(index()+1,true);
+  });
+
+  /* ---------- Options ---------- */
+  function ai(){ return aiChoices.map(function(c){return [c,c];}); }
+  function items(){
+    var firstOnly=pages.length<=1;
+    if(tab==="begin") return BEGIN;
+    if(tab==="scene") return ai().concat(SCENE);
+    if(tab==="chars") return CHARS;
+    var a=ai();
+    var all=firstOnly
+      ? BEGIN.slice(0,4).concat(a.slice(0,4),SCENE,CHARS.slice(0,1))
+      : a.concat(SCENE,CHARS.slice(0,1),BEGIN.slice(1,2));
+    return all.slice(0,10);
+  }
+  function renderTabs(){
+    tabsEl.innerHTML="";
+    TABS.forEach(function(t){
+      var b=document.createElement("button"); b.className="tab"; b.type="button"; b.setAttribute("role","tab");
+      b.setAttribute("aria-selected",String(tab===t[0])); b.textContent=t[1];
+      b.onclick=function(){ tab=t[0]; renderTabs(); renderPills(); };
+      tabsEl.appendChild(b);
+    });
+  }
+  function renderPills(){
+    pillsEl.innerHTML="";
+    items().forEach(function(o){
+      var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=o[0]; b.disabled=busy;
+      b.onclick=function(){ pick(o); };
+      pillsEl.appendChild(b);
+    });
+  }
+  function isBeginning(o){ return BEGIN.some(function(b){return b[0]===o[0];}); }
+  function pick(o){
+    /* A beginning option on the single opening page refreshes the opening itself */
+    if(isBeginning(o)&&pages.length===1&&index()===0) refreshOpening(o[0]);
+    else turn(o[1],o[0]);
+  }
+
+  /* ---------- Opening: photo first, then a story written for it ---------- */
+  function storyRequest(seed,hit,angle){
+    var payload={mode:"story",prompt:seed,startAngle:angle};
+    if(hit) payload.photoDescription=describe(hit);
+    return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
+  }
   function begin(){
     var id=++runId; used={};
     var seed=SEEDS[Math.floor(Math.random()*SEEDS.length)];
-    result.hidden=true; next.hidden=true; setBusy(true);
-    loading("Finding your opening scene…");
+    bookWrap.hidden=true; setBusy(true); working.textContent="";
+    loading(status,"Finding your opening scene…");
     findImage(seed).then(function(hit){
       if(id!==runId) return;
-      loading("Writing your story…");
-      var payload={mode:"story",prompt:seed};
-      if(hit) payload.photoDescription=describe(hit);
-      return post(payload).then(function(d){
+      loading(status,"Writing your story…");
+      return storyRequest(seed,hit,DEFAULT_ANGLE).then(function(d){
         if(id!==runId) return;
-        d=norm(d); if(!d.story) throw new Error("empty");
-        title=d.title||"Your story"; storyParts=[d.story]; chatHistory=[];
-        $("title").textContent=title; body.innerHTML=""; $("fig").hidden=true;
-        addParas(d.story,false);
-        status.hidden=true; result.hidden=false; next.hidden=false;
-        renderOptions(d.choices.length?d.choices:QUICK);
-        if(hit) fillFigure($("fig"),$("img"),$("cap"),hit,seed);
-        else if(d.imageQuery) loadImage(d.imageQuery,function(h){ if(id===runId) fillFigure($("fig"),$("img"),$("cap"),h,d.imageQuery); });
+        cur={seed:seed,hit:hit};
+        title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; aiChoices=d.choices; tab="all";
+        book.innerHTML=""; pages=[];
+        var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
+        status.hidden=true; bookWrap.hidden=false;
+        if(hit) fillFigure(pg,hit,seed);
+        else if(d.imageQuery) findImage(d.imageQuery).then(function(h){ if(id===runId) fillFigure(pg,h,d.imageQuery); });
+        goTo(0,false); updateNav(); renderTabs(); renderPills();
+        window.scrollTo({top:0});
       });
     }).catch(function(){
       if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
-  /* Each choice or message brings a new passage, a new photo and new choices */
-  function turn(instruction, label){
+  function refreshOpening(angle){
+    if(busy) return;
+    var id=runId; setBusy(true);
+    loading(working,"Reframing your opening…");
+    storyRequest(cur.seed,cur.hit,angle).then(function(d){
+      if(id!==runId) return;
+      title=d.title||title; parts=[d.story]; chatHistory=[]; aiChoices=d.choices;
+      fillPage(pages[0],{title:title,text:d.story});
+      working.textContent=""; renderPills();
+    }).catch(function(){
+      working.textContent="The narrator is gathering their thoughts. Tap the option once more.";
+    }).then(function(){ setBusy(false); });
+  }
+
+  /* ---------- Each choice or message adds a page with its own photo ---------- */
+  function turn(instruction,label){
     if(busy) return;
     var shown=label||instruction;
     setBusy(true); msg.value="";
-    var you=document.createElement("div"); you.className="you new"; you.textContent=shown; body.appendChild(you);
-    var wrap=document.createElement("div"); body.appendChild(wrap);
-    var wait=document.createElement("p"); wait.className="pending"; wait.textContent="The narrator is writing…"; wrap.appendChild(wait);
-    wait.scrollIntoView({behavior:"smooth",block:"center"});
+    loading(working,"The narrator is writing the next page…");
     chatHistory.push({role:"user",content:instruction});
+    var id=runId;
     post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
+      if(id!==runId) return;
       var nr=normReply(d); if(!nr.passage) throw new Error("empty");
-      wait.remove();
-      var keep=body; body=wrap; addParas(nr.passage,true); body=keep;
-      storyParts.push(nr.passage);
+      parts.push(nr.passage);
       chatHistory.push({role:"assistant",content:nr.passage});
-      renderOptions(nr.choices.length?nr.choices:QUICK);
-      if(nr.imageQuery) loadImage(nr.imageQuery,function(h){
-        var f=document.createElement("figure"); f.className="inline"; f.hidden=true;
-        var im=document.createElement("img"), c=document.createElement("figcaption");
-        f.appendChild(im); f.appendChild(c);
-        fillFigure(f,im,c,h,nr.imageQuery);
-        wrap.insertBefore(f,wrap.firstChild);
-      });
+      aiChoices=nr.choices; tab="all";
+      var pg=buildPage({text:nr.passage,note:shown}); pages.push(pg); book.appendChild(pg.el);
+      working.textContent="";
+      renderTabs(); renderPills();
+      requestAnimationFrame(function(){ goTo(pages.length-1,true); });
+      if(nr.imageQuery) findImage(nr.imageQuery).then(function(h){ fillFigure(pg,h,nr.imageQuery); });
     }).catch(function(){
-      chatHistory.pop(); you.remove(); wrap.remove();
-      var w=document.createElement("p"); w.className="pending"; w.textContent="The narrator is gathering their thoughts. Send your message once more."; body.appendChild(w);
-      setTimeout(function(){w.remove();},4000);
+      chatHistory.pop();
+      working.textContent="The narrator is gathering their thoughts. Send your message once more.";
       if(!label) msg.value=instruction;
     }).then(function(){ setBusy(false); });
   }
@@ -285,7 +392,7 @@ figcaption a{color:var(--mute)}
   function submit(){ var t=msg.value.trim(); if(t) turn(t); }
   sendBtn.onclick=submit;
   msg.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
-  $("new").onclick=function(){ window.scrollTo({top:0,behavior:"smooth"}); begin(); };
+  $("new").onclick=function(){ begin(); };
 
   begin();
 })();
