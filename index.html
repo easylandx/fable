@@ -41,6 +41,7 @@ figcaption a{color:var(--mute)}
 .story h2{margin:0 0 20px;font:400 30px/1.2 var(--serif);letter-spacing:-.01em}
 .story p{margin:0 0 1.1em;font:400 18px/1.75 var(--serif)}
 .story .you{margin:1.6em 0 1.2em;padding:8px 14px;border-left:2px solid var(--accent);font:400 15px/1.5 var(--ui);color:var(--mute)}
+.story figure.inline{margin:0 0 1.2em;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .story .pending{color:var(--mute);font:400 15px var(--ui)}
 .story p.new,.story .you.new{animation:in .5s ease-out}
 @keyframes in{from{opacity:0}to{opacity:1}}
@@ -113,7 +114,7 @@ figcaption a{color:var(--mute)}
   ];
   var $ = function(id){return document.getElementById(id)};
   var status=$("status"), result=$("result"), next=$("next"), body=$("body"), msg=$("msg"), sendBtn=$("send"), quick=$("quick");
-  var title="", storyParts=[], chatHistory=[], busy=false, runId=0;
+  var title="", storyParts=[], chatHistory=[], busy=false, runId=0, used={};
 
   function post(payload){
     return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
@@ -152,39 +153,68 @@ figcaption a{color:var(--mute)}
     post({mode:"story",prompt:seed}).then(function(d){
       if(id!==runId) return;
       if(!d||!d.story) throw new Error("empty");
-      title=d.title||""; storyParts=[String(d.story)]; chatHistory=[];
+      title=d.title||""; storyParts=[String(d.story)]; chatHistory=[]; used={};
       $("title").textContent=title; body.innerHTML=""; $("fig").hidden=true;
       addParas(d.story,false);
       status.hidden=true; result.hidden=false; next.hidden=false;
-      if(d.imageQuery) loadImage(d.imageQuery,id);
+      if(d.imageQuery) loadImage(d.imageQuery,function(h){ if(id===runId) fillFigure($("fig"),$("img"),$("cap"),h,d.imageQuery); });
     }).catch(function(){
       if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
-  /* Each message develops the story */
+  /* Each message brings a new passage and a new image */
+  var IMG_RULE=" Finish your reply with one last line in exactly this form: IMAGE: followed by 3 to 5 plain words describing a real photograph that matches this new scene.";
+  var STOP="there their about which would could should where while these those through again because before after into over under around never always every another something someone".split(" ");
+
+  function splitReply(raw){
+    var q="", text=String(raw).replace(/(?:^|\n)\s*\**IMAGE:?\**:?\s*(.+)\s*$/i,function(_,m){ q=m.replace(/[*"\[\]]/g,"").trim(); return ""; }).trim();
+    if(!q){
+      var counts={};
+      text.toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).forEach(function(w){
+        if(w.length>5&&STOP.indexOf(w)<0) counts[w]=(counts[w]||0)+1;
+      });
+      q=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x]||y.length-x.length;}).slice(0,3).join(" ");
+    }
+    return {text:text,query:q};
+  }
+
   function turn(instruction, label){
     if(busy) return;
     var shown=label||instruction;
-    var sent=label?instruction:"Continue the story from here, in two or three paragraphs, following this direction from me. If I ask a question, answer it in the narrator's voice and carry the story forward. My message: "+instruction;
+    var base=label?instruction:"Continue the story from here, in two or three paragraphs, following this direction from me. If I ask a question, answer it in the narrator's voice and carry the story forward. My message: "+instruction;
+    var sent=base+IMG_RULE;
     setBusy(true); msg.value="";
     var you=document.createElement("div"); you.className="you new"; you.textContent=shown; body.appendChild(you);
-    var wait=document.createElement("p"); wait.className="pending"; wait.textContent="The narrator is writing…"; body.appendChild(wait);
+    var wrap=document.createElement("div"); body.appendChild(wrap);
+    var wait=document.createElement("p"); wait.className="pending"; wait.textContent="The narrator is writing…"; wrap.appendChild(wait);
     wait.scrollIntoView({behavior:"smooth",block:"center"});
     chatHistory.push({role:"user",content:sent});
     post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
       if(!d||!d.reply) throw new Error("empty");
-      wait.remove(); addParas(d.reply,true);
-      storyParts.push(String(d.reply));
-      chatHistory.push({role:"assistant",content:d.reply});
+      var r=splitReply(d.reply), q=d.imageQuery||r.query;
+      wait.remove();
+      var slot=document.createElement("div"); wrap.appendChild(slot);
+      var tmp=document.createElement("div"); var keep=body; body=tmp; addParas(r.text,true); body=keep;
+      while(tmp.firstChild) wrap.appendChild(tmp.firstChild);
+      storyParts.push(r.text);
+      chatHistory.push({role:"assistant",content:r.text});
+      if(q) loadImage(q,function(h){
+        var f=document.createElement("figure"); f.className="inline"; f.hidden=true;
+        var im=document.createElement("img"), c=document.createElement("figcaption");
+        f.appendChild(im); f.appendChild(c);
+        fillFigure(f,im,c,h,q);
+        wrap.insertBefore(f,wrap.firstChild);
+      });
     }).catch(function(){
-      chatHistory.pop(); you.remove();
-      wait.textContent="The narrator is gathering their thoughts. Send your message once more.";
-      msg.value=instruction===shown&&!label?instruction:"";
+      chatHistory.pop(); you.remove(); wrap.remove();
+      var w=document.createElement("p"); w.className="pending"; w.textContent="The narrator is gathering their thoughts. Send your message once more."; body.appendChild(w);
+      setTimeout(function(){w.remove();},4000);
+      if(!label) msg.value=instruction;
     }).then(function(){ setBusy(false); });
   }
 
-  /* Wikimedia Commons pairing for the opening scene */
+  /* Wikimedia Commons pairing: first unused JPG/PNG/WebP result */
   function commons(q){
     var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+
       "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*";
@@ -193,7 +223,7 @@ figcaption a{color:var(--mute)}
       pages.sort(function(a,b){return (a.index||0)-(b.index||0);});
       for(var i=0;i<pages.length;i++){
         var ii=pages[i].imageinfo&&pages[i].imageinfo[0];
-        if(!ii) continue;
+        if(!ii||used[ii.url]) continue;
         var src=ii.thumburl||ii.url||"";
         if(/\.(jpe?g|png|webp)(\?.*)?$/i.test(ii.url||"")&&src) return {src:src,info:ii};
       }
@@ -201,28 +231,30 @@ figcaption a{color:var(--mute)}
     });
   }
   function plain(h){ return new DOMParser().parseFromString(h||"","text/html").body.textContent.trim(); }
-  function loadImage(q,id){
+  function loadImage(q,cb){
     var words=q.split(/\s+/);
     commons(q).then(function(hit){
       if(hit||words.length<3) return hit;
       return commons(words.slice(0,2).join(" "));
     }).then(function(hit){
-      if(!hit||id!==runId) return;
-      var m=hit.info.extmetadata||{};
-      var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
-      var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
-      var img=$("img");
-      img.onload=function(){ $("fig").hidden=false; };
-      img.onerror=function(){ $("fig").hidden=true; };
-      img.alt=plain(m.ObjectName&&m.ObjectName.value)||q;
-      img.src=hit.src;
-      var cap=$("cap"); cap.textContent="";
-      var a=document.createElement("a");
-      a.href=hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
-      a.textContent="Photo: "+artist;
-      cap.appendChild(a);
-      cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
+      if(hit){ used[hit.info.url]=1; cb(hit); }
     }).catch(function(){});
+  }
+  function fillFigure(fig,img,cap,hit,q){
+    if(!hit) return;
+    var m=hit.info.extmetadata||{};
+    var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
+    var lic=plain(m.LicenseShortName&&m.LicenseShortName.value);
+    img.onload=function(){ fig.hidden=false; };
+    img.onerror=function(){ fig.hidden=true; };
+    img.alt=plain(m.ObjectName&&m.ObjectName.value)||q;
+    img.src=hit.src;
+    cap.textContent="";
+    var a=document.createElement("a");
+    a.href=hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
+    a.textContent="Photo: "+artist;
+    cap.appendChild(a);
+    cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
   }
 
   function submit(){ var t=msg.value.trim(); if(t) turn(t); }
