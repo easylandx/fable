@@ -17,7 +17,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);
   padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .wrap{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
 .topics{display:flex;flex-wrap:wrap;gap:8px;padding:2px;margin-bottom:16px}
 .topics,.pills{scrollbar-width:none}
 .topics::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
@@ -100,9 +100,15 @@ figcaption a{color:var(--mute)}
 .help h3{margin:20px 0 8px;font-size:15px}
 .help ol{margin:0;padding-left:20px}
 .help li,.help p{margin:0 0 8px;font-size:14px;line-height:1.55}
+.acts{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.flags{display:flex;gap:4px}
+.flag{display:block;padding:4px;background:none;border:1px solid transparent;border-radius:8px;cursor:pointer;line-height:0}
+.flag svg{width:24px;height:16px;border-radius:2px}
+.flag[aria-pressed="true"]{border-color:var(--accent)}
+.flag[aria-pressed="false"]{opacity:.55}
 [hidden]{display:none!important}
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
-@media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}}
+@media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav{gap:6px}.nav .btn{padding:8px;font-size:12.5px;white-space:nowrap}.nav span{font-size:12px;white-space:nowrap}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -112,44 +118,48 @@ figcaption a{color:var(--mute)}
   <header>
     <h1>Fable</h1>
     <div class="acts">
-      <button class="btn ghost" id="photoBtn" type="button">Your photo</button>
-      <button class="btn ghost" id="new" type="button">New story</button>
-      <button class="info-btn" id="infoBtn" type="button" aria-label="Help and how Fable works" aria-haspopup="dialog">i</button>
+      <button class="btn ghost" id="photoBtn" type="button" data-k="photoBtn">Your photo</button>
+      <button class="btn ghost" id="new" type="button" data-k="newStory">New story</button>
+      <span class="flags" role="group" data-aria="language">
+        <button class="flag" type="button" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.4"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5.4"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3.2"/></svg></button>
+        <button class="flag" type="button" data-lang="es" aria-label="Español" title="Español"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/></svg></button>
+      </span>
+      <button class="info-btn" id="infoBtn" type="button" data-aria="helpLabel" aria-label="Help and how Fable works" aria-haspopup="dialog">i</button>
       <input type="file" id="file" accept="image/*" hidden>
     </div>
   </header>
 
-  <button class="card drop-btn" id="dropBtn" type="button" aria-expanded="false" aria-controls="topics nextCard"><span>Topics and next steps</span><i aria-hidden="true">▾</i></button>
+  <button class="card drop-btn" id="dropBtn" type="button" aria-expanded="false" aria-controls="topics nextCard"><span data-k="drop">Topics and next steps</span><i aria-hidden="true">▾</i></button>
 
-  <nav class="topics" id="topics" aria-label="Story topics"></nav>
+  <nav class="topics" id="topics" data-aria="topics" aria-label="Story topics"></nav>
 
   <div class="status" id="status"></div>
 
   <main id="bookWrap" hidden>
     <section class="card next" id="nextCard">
-      <label for="msg">What happens next?</label>
+      <label for="msg" data-k="whatNext">What happens next?</label>
       <div class="row">
-        <input id="msg" type="text" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
-        <button class="btn" id="send">Send</button>
+        <input id="msg" type="text" data-ph="msgPh" placeholder="Steer the story, ask a question, or speak to a character…" autocomplete="off" maxlength="500">
+        <button class="btn" id="send" data-k="send">Send</button>
       </div>
       <div class="tabbar">
         <div class="tabs" id="tabs" role="tablist"></div>
-        <button class="refresh" id="refresh" type="button">↻ Refresh ideas</button>
+        <button class="refresh" id="refresh" type="button" data-k="refresh">↻ Refresh ideas</button>
       </div>
       <div class="pills" id="pills"></div>
       <p class="ideas" id="ideas" aria-live="polite"></p>
     </section>
     <div class="working" id="working" aria-live="polite"></div>
     <div class="nav">
-      <button class="btn ghost" id="prev">Previous Page</button>
+      <button class="btn ghost" id="prev" data-k="prev">Previous Page</button>
       <span id="ind">Page 1 of 1</span>
-      <button class="btn ghost" id="nextPage">Next Page</button>
+      <button class="btn ghost" id="nextPage" data-k="next">Next Page</button>
     </div>
     <div class="book" id="book" aria-live="polite"></div>
 
     <div class="row noterow" id="noteRow" hidden>
-      <input id="note" type="text" placeholder="Add a name or mood (optional)" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
-      <button class="btn ghost" id="rewrite" type="button">Rewrite opening</button>
+      <input id="note" type="text" data-ph="notePh" placeholder="Add a name or mood (optional)" data-aria="noteLabel" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
+      <button class="btn ghost" id="rewrite" type="button" data-k="rewrite">Rewrite opening</button>
     </div>
 
   </main>
@@ -157,10 +167,11 @@ figcaption a{color:var(--mute)}
 
 <dialog class="card help" id="help" aria-labelledby="helpTitle">
   <div class="help-head">
-    <h2 id="helpTitle">About Fable</h2>
-    <button class="btn ghost" id="helpClose" type="button">Close</button>
+    <h2 id="helpTitle" data-k="about">About Fable</h2>
+    <button class="btn ghost" id="helpClose" type="button" data-k="close">Close</button>
   </div>
 
+  <div data-help="en">
   <h3>How to use it</h3>
   <ol>
     <li><b>Read the opening.</b> A story and a photo appear as soon as Fable loads.</li>
@@ -169,14 +180,35 @@ figcaption a{color:var(--mute)}
     <li><b>Find fresh ideas.</b> The tabs group the choices, and “Refresh ideas” brings new ones. Gold outlines mark choices written for your story.</li>
     <li><b>Pick a subject.</b> Tap a topic to start a new story from it, or “New story” for another one.</li>
     <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
+    <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
   </ol>
 
   <h3>How it works</h3>
   <p><b>Subjects</b> come from 288 ideas in 12 topics, picked at random, with fresh ones first.</p>
   <p><b>Photos</b> come from Wikimedia Commons, with credit under each one.</p>
-  <p><b>Words</b> are written by AI: Llama 3.1, running on Cloudflare Workers AI. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
+  <p><b>Words</b> are written by AI: Llama models running on Cloudflare Workers AI. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
   <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI reads them to shape the story.</p>
-  <p><b>Memory:</b> this browser remembers your topic and the photos you have seen. Each story lasts until you reload or start another.</p>
+  <p><b>Memory:</b> this browser remembers your language, topic and the photos you have seen. Each story lasts until you reload or start another.</p>
+  </div>
+  <div data-help="es" lang="es" hidden>
+  <h3>Cómo se usa</h3>
+  <ol>
+    <li><b>Lee el comienzo.</b> Al abrir Fable aparecen una historia y una foto.</li>
+    <li><b>Pasa la página.</b> En la última página, «Página siguiente» deja que el narrador elija qué ocurre y lo escriba. También puedes deslizar entre páginas.</li>
+    <li><b>Guía la historia.</b> Abre «Temas y siguientes pasos», toca una opción o escribe tu idea y pulsa «Enviar».</li>
+    <li><b>Busca ideas nuevas.</b> Las pestañas agrupan las opciones y «Otras ideas» trae más. El borde dorado señala las escritas para tu historia.</li>
+    <li><b>Elige un tema.</b> Toca un tema para empezar otra historia, o «Nueva historia».</li>
+    <li><b>Usa tu foto.</b> Toca «Tu foto» o arrastra una imagen a la página. Añade un nombre o ambiente y toca «Reescribir el comienzo».</li>
+    <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
+  </ol>
+
+  <h3>Cómo funciona</h3>
+  <p><b>Los temas</b> salen de 288 ideas en 12 categorías, al azar y primero las nuevas.</p>
+  <p><b>Las fotos</b> vienen de Wikimedia Commons, con su autor debajo. Las búsquedas se hacen en inglés para encontrar más.</p>
+  <p><b>Los textos</b> los escribe una IA (modelos Llama) en Cloudflare Workers AI. Trabaja con la parte más reciente de la historia, así que recuérdale los detalles anteriores cuando importen.</p>
+  <p><b>Tus fotos</b> se envían al servicio de Fable en Cloudflare, donde una IA las lee para dar forma a la historia.</p>
+  <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
+  </div>
 </dialog>
 
 <script>
@@ -199,7 +231,110 @@ figcaption a{color:var(--mute)}
   };
   Object.keys(TOPICS).forEach(function(k){ TOPICS[k]=TOPICS[k].split("|"); });
   var SEEDS = [].concat.apply([],Object.keys(TOPICS).map(function(k){return TOPICS[k];}));
-  var DEFAULT_ANGLE = "Open naturally with the most striking detail of the photograph.";
+  var DEFAULT_ANGLE = {en:"Open naturally with the most striking detail of the photograph.", es:"Empieza con naturalidad por el detalle más llamativo de la fotografía."};
+
+  /* ---------- Language: interface words in both ---------- */
+  var T = {
+   "en": {
+    "photoBtn": "Your photo",
+    "newStory": "New story",
+    "language": "Language",
+    "helpLabel": "Help and how Fable works",
+    "drop": "Topics and next steps",
+    "topics": "Story topics",
+    "surprise": "Surprise me",
+    "whatNext": "What happens next?",
+    "msgPh": "Steer the story, ask a question, or speak to a character…",
+    "send": "Send",
+    "refresh": "↻ Refresh ideas",
+    "refreshing": "Refreshing…",
+    "gathering": "Gathering new directions…",
+    "brewing": "Fresh ideas are still brewing. Tap “Refresh ideas” once more.",
+    "prev": "Previous Page",
+    "next": "Next Page",
+    "page": "Page {i} of {n}",
+    "notePh": "Add a name or mood (optional)",
+    "noteLabel": "Name or mood for your photograph",
+    "rewrite": "Rewrite opening",
+    "about": "About Fable",
+    "close": "Close",
+    "finding": "Finding your opening scene…",
+    "writing": "Writing your story…",
+    "nextPage": "The narrator is writing the next page…",
+    "reading": "Reading your photograph…",
+    "reframing": "Reframing your opening…",
+    "translating": "Translating your story…",
+    "transFail": "Your translation is still brewing. Tap the flag once more.",
+    "firstFail": "The first page needs a moment. Let’s give it another go.",
+    "photoFail": "Your photograph is ready. Let’s give the story another go.",
+    "again": "Try again",
+    "turnFail": "The narrator is gathering their thoughts. Send your message once more.",
+    "rewriteFail": "The narrator is gathering their thoughts. Tap “Rewrite opening” once more.",
+    "badFile": "Choose a JPG, PNG or WebP photo to begin.",
+    "yourStory": "Your story",
+    "yourPhoto": "Your photograph",
+    "photo": "Photo",
+    "contributor": "Wikimedia Commons contributor",
+    "freeUse": "Free to use",
+    "chose": "The narrator chose the next step"
+   },
+   "es": {
+    "photoBtn": "Tu foto",
+    "newStory": "Nueva historia",
+    "language": "Idioma",
+    "helpLabel": "Ayuda y cómo funciona Fable",
+    "drop": "Temas y siguientes pasos",
+    "topics": "Temas de las historias",
+    "surprise": "Sorpréndeme",
+    "whatNext": "¿Qué pasa ahora?",
+    "msgPh": "Guía la historia, pregunta algo o habla con un personaje…",
+    "send": "Enviar",
+    "refresh": "↻ Otras ideas",
+    "refreshing": "Buscando…",
+    "gathering": "Buscando nuevos caminos…",
+    "brewing": "Las ideas nuevas siguen en marcha. Toca «Otras ideas» otra vez.",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "page": "Página {i} de {n}",
+    "notePh": "Añade un nombre o ambiente (opcional)",
+    "noteLabel": "Nombre o ambiente para tu fotografía",
+    "rewrite": "Reescribir el comienzo",
+    "about": "Sobre Fable",
+    "close": "Cerrar",
+    "finding": "Buscando tu primera escena…",
+    "writing": "Escribiendo tu historia…",
+    "nextPage": "El narrador está escribiendo la página siguiente…",
+    "reading": "Mirando tu fotografía…",
+    "reframing": "Dando otro enfoque al comienzo…",
+    "translating": "Traduciendo tu historia…",
+    "transFail": "La traducción sigue en marcha. Toca la bandera otra vez.",
+    "firstFail": "La primera página necesita un momento. Vamos a intentarlo otra vez.",
+    "photoFail": "Tu fotografía está lista. Vamos a intentar la historia otra vez.",
+    "again": "Reintentar",
+    "turnFail": "El narrador está ordenando sus ideas. Envía tu mensaje otra vez.",
+    "rewriteFail": "El narrador está ordenando sus ideas. Toca «Reescribir el comienzo» otra vez.",
+    "badFile": "Elige una foto JPG, PNG o WebP para empezar.",
+    "yourStory": "Tu historia",
+    "yourPhoto": "Tu fotografía",
+    "photo": "Foto",
+    "contributor": "Colaborador de Wikimedia Commons",
+    "freeUse": "Uso libre",
+    "chose": "El narrador eligió el siguiente paso"
+   }
+  };
+  var TOPIC_ES = {"Sea & coast": "Mar y costa", "Cities": "Ciudades", "Mountains & snow": "Montaña y nieve", "Forests & gardens": "Bosques y jardines", "History & ruins": "Historia y ruinas", "Travel & trains": "Viajes y trenes", "Workshops & crafts": "Talleres y oficios", "Books & mystery": "Libros y misterio", "Skies & science": "Cielo y ciencia", "Village & country": "Pueblo y campo", "Festivals & wonder": "Fiestas y asombro", "Animals": "Animales"};
+  var lang="";
+  try{ lang=localStorage.getItem("fable.lang")||""; }catch(e){}
+  if(!T[lang]) lang=/^es/i.test(navigator.language||"")?"es":"en";
+  function t(k){ return T[lang][k]; }
+  /* Messages keep their key, so they follow the flag even while on screen */
+  function put(el){
+    var k=el.dataset.k; el.textContent="";
+    if(el.dataset.dots){ var d=document.createElement("span"); d.className="dots"; d.innerHTML="<i></i><i></i><i></i>"; el.appendChild(d); }
+    el.appendChild(document.createTextNode(t(k)));
+  }
+  function say(el,k,dots){ el.hidden=false; el.dataset.k=k; if(dots) el.dataset.dots="1"; else delete el.dataset.dots; put(el); }
+  function hush(el){ delete el.dataset.k; delete el.dataset.dots; el.textContent=""; }
 
   var BEGIN = [
     ["Go back to the earliest moment","Take the story back to its earliest moment and continue from there."],
@@ -245,48 +380,67 @@ figcaption a{color:var(--mute)}
     ["Show what someone fears","Reveal what a character fears and continue."],
     ["Show what someone hopes for","Reveal what a character hopes for and continue."]
   ];
-  var POOLS={begin:BEGIN, scene:SCENE, chars:CHARS}, hand={}, last={}, taken={};
+  var BEGIN_ES = [["Volver al primer momento", "Vuelve al primer momento de la historia y continúa desde ahí."], ["Revelar cómo empezó", "Revela la historia que hay detrás de cómo empezó todo."], ["Fijarse en el primer detalle", "Vuelve al detalle más pequeño del comienzo y continúa desde él."], ["Abrir con una llegada repentina", "Continúa la historia con una llegada repentina."], ["Recordar la infancia", "Continúa con un recuerdo de infancia que explique este momento."], ["Encontrar una carta antigua", "Aparece una carta antigua que explica cómo empezó esto. Continúa la historia."], ["Ir al día anterior", "Continúa la historia desde el día anterior a estos hechos."], ["Seguir el pasado de un objeto", "Cuenta la historia de un objeto importante."], ["Recordar una promesa", "Revela una promesa hecha hace mucho que marca este momento."], ["Contar la leyenda del lugar", "Continúa con una leyenda local sobre este sitio."], ["Conocer al primer dueño", "Revela quién estuvo aquí antes y qué dejó."], ["Oír las primeras palabras", "Continúa con las primeras palabras que se dijeron los personajes."]];
+  var SCENE_ES = [["Añadir un giro", "Continúa la historia con un giro sorprendente."], ["Detener el instante", "Continúa la historia recreándote en el momento y sus detalles."], ["Cambiar el tiempo", "Continúa mientras el tiempo cambia y transforma la escena."], ["Saltar hacia delante", "Continúa la historia un tiempo después."], ["Ir a otro lugar", "Continúa la historia en un lugar nuevo."], ["Seguir un sonido extraño", "Un sonido extraño llama la atención. Continúa siguiéndolo."], ["Abrir una puerta oculta", "Se descubre una puerta o compartimento oculto. Continúa la historia."], ["Dejar caer la noche", "Continúa la historia al caer la noche."], ["Subir la apuesta", "Continúa con algo muy valioso en peligro."], ["Plantear una elección", "Pon a un personaje ante una decisión difícil y continúa."], ["Romper el silencio", "Algo rompe el silencio. Continúa la historia."], ["Encontrar una pista", "Sale a la luz una pista. Continúa la historia."], ["Dar un toque de humor", "Continúa la historia con un giro ligero y divertido."], ["Emprender un viaje", "Los personajes se ponen en camino. Continúa la historia."]];
+  var CHARS_ES = [["Conocer a alguien nuevo", "Continúa presentando a un personaje nuevo."], ["Oír sus pensamientos", "Continúa con los pensamientos de un personaje."], ["Compartir un secreto", "Continúa revelando el secreto de un personaje."], ["Dejar que hablen dos", "Continúa con una conversación entre dos personajes."], ["Cambiar el punto de vista", "Continúa a través de los ojos de otro personaje."], ["Hacer una pregunta atrevida", "Un personaje hace una pregunta atrevida. Continúa con la respuesta."], ["Mostrar un talento oculto", "Un personaje muestra un talento inesperado. Continúa la historia."], ["Traer a un viejo amigo", "Vuelve un viejo amigo de un personaje. Continúa la historia."], ["Provocar un desacuerdo", "Dos personajes discrepan. Continúa la historia."], ["Ofrecer un gesto amable", "Un personaje tiene un gesto amable que cambia las cosas. Continúa."], ["Mostrar un temor", "Revela qué teme un personaje y continúa."], ["Mostrar una esperanza", "Revela qué anhela un personaje y continúa."]];
+  var POOLS={en:{begin:BEGIN, scene:SCENE, chars:CHARS}, es:{begin:BEGIN_ES, scene:SCENE_ES, chars:CHARS_ES}};
+  /* Options are remembered by position ("scene:3"), so they survive a change of language */
+  var hand={}, last={}, taken={};
+  function option(id){ var p=id.split(":"); return POOLS[lang][p[0]][+p[1]]; }
   function shuffle(a){
     a=a.slice();
-    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; }
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; }
     return a;
   }
   /* Five from each pool, preferring ones outside the previous hand */
   function deal(){
-    Object.keys(POOLS).forEach(function(k){
-      var open=POOLS[k].filter(function(o){return !taken[o[0]];}), before=last[k]||[];
-      var fresh=shuffle(open.filter(function(o){return before.indexOf(o[0])<0;}));
-      var older=shuffle(open.filter(function(o){return before.indexOf(o[0])>=0;}));
+    Object.keys(POOLS.en).forEach(function(k){
+      var open=POOLS.en[k].map(function(_,i){return k+":"+i;}).filter(function(id){return !taken[id];}), before=last[k]||[];
+      var fresh=shuffle(open.filter(function(id){return before.indexOf(id)<0;}));
+      var older=shuffle(open.filter(function(id){return before.indexOf(id)>=0;}));
       hand[k]=fresh.concat(older).slice(0,5);
-      last[k]=hand[k].map(function(o){return o[0];});
+      last[k]=hand[k];
     });
     hand.all=hand.begin.slice(0,2).concat(hand.scene.slice(0,2),hand.chars.slice(0,2));
   }
   function token(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
   /* Tabs show positions within the Worker's six choices (null = all of them) */
-  var TABS = [["all","All",null],["begin","Beginning & Origin",[0,1]],["scene","Scene Moves",[3,4]],["chars","Characters",[2,5]]];
+  var TABS = [["all",null],["begin",[0,1]],["scene",[3,4]],["chars",[2,5]]];
+  var TAB_NAMES = {en:{all:"All",begin:"Beginning & Origin",scene:"Scene Moves",chars:"Characters"}, es:{all:"Todo",begin:"Comienzo y origen",scene:"Escena",chars:"Personajes"}};
 
   var $ = function(id){return document.getElementById(id)};
   var status=$("status"), bookWrap=$("bookWrap"), book=$("book"), msg=$("msg"), sendBtn=$("send"),
       pillsEl=$("pills"), nextCard=$("nextCard"), noteRow=$("noteRow"), note=$("note"), rewriteB=$("rewrite"), tabsEl=$("tabs"), refreshB=$("refresh"), ideasEl=$("ideas"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
-  var title="", parts=[], chatHistory=[], pages=[], ideas=[], tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
+  var chatHistory=[], pages=[], ideasBy={}, failed="", tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
 
   function post(payload){
+    if(!payload.lang) payload.lang=lang;
     return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
       .then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); });
   }
-  function context(){ return (title?title+"\n\n":"")+parts.join("\n\n"); }
+  /* A page holds its words in each language it has been shown in */
+  function words(pg){ return pg.data[lang]||pg.data.en||pg.data.es; }
+  function hasStory(){ return !!(pages.length&&words(pages[0])); }
+  function context(){
+    var head=words(pages[0]).title;
+    return (head?head+"\n\n":"")+pages.map(function(p){return words(p).text;}).join("\n\n");
+  }
+  function history(){
+    var k=0;
+    return chatHistory.map(function(m){ return m.role==="assistant"?{role:m.role,content:words(pages[++k]).text}:m; });
+  }
   function setBusy(b){
     busy=b; sendBtn.disabled=b; refreshB.disabled=b; rewriteB.disabled=b;
     if(pages.length) updateNav();
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
+    if(!b) setTimeout(translatePages,0);
   }
-  function loading(el,t){ el.hidden=false; el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'+t; }
-  function retry(t,fn){
-    status.hidden=false; status.textContent=t;
-    var b=document.createElement("button"); b.className="btn ghost"; b.textContent="Try again"; b.onclick=fn;
-    status.appendChild(b);
+  function retry(k,fn){
+    hush(status); status.hidden=false;
+    var x=document.createElement("span"), b=document.createElement("button");
+    b.className="btn ghost"; b.type="button"; b.onclick=fn; say(x,k); say(b,"again");
+    status.appendChild(x); status.appendChild(b);
   }
 
   /* ---------- Worker JSON, read whichever way it arrives ---------- */
@@ -404,21 +558,27 @@ figcaption a{color:var(--mute)}
       if(h) fillFigure(pg,h,q); else illustrate(pg,queries,id);
     });
   }
+  function renderCaption(pg){
+    if(pg.own){ pg.cap.textContent=t("yourPhoto"); pg.img.alt=t("yourPhoto"); return; }
+    if(!pg.hit) return;
+    var m=pg.hit.info.extmetadata||{};
+    var artist=plain(m.Artist&&m.Artist.value)||t("contributor");
+    var lic=plain(m.LicenseShortName&&m.LicenseShortName.value).replace(/^no restrictions$/i,t("freeUse"));
+    pg.cap.textContent="";
+    var a=document.createElement("a");
+    a.href=pg.hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
+    a.textContent=t("photo")+": "+artist;
+    pg.cap.appendChild(a);
+    pg.cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
+  }
   function fillFigure(pg,hit,q){
     if(!hit) return;
-    var m=hit.info.extmetadata||{};
-    var artist=plain(m.Artist&&m.Artist.value)||"Wikimedia Commons contributor";
-    var lic=plain(m.LicenseShortName&&m.LicenseShortName.value).replace(/^no restrictions$/i,"Free to use");
+    pg.hit=hit;
     pg.img.onload=function(){ pg.fig.hidden=false; };
     pg.img.onerror=function(){ pg.fig.hidden=true; };
     pg.img.alt=describe(hit)||q;
     pg.img.src=hit.src;
-    pg.cap.textContent="";
-    var a=document.createElement("a");
-    a.href=hit.info.descriptionurl||"https://commons.wikimedia.org"; a.target="_blank"; a.rel="noopener";
-    a.textContent="Photo: "+artist;
-    pg.cap.appendChild(a);
-    pg.cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
+    renderCaption(pg);
   }
 
   /* ---------- Book ---------- */
@@ -428,28 +588,29 @@ figcaption a{color:var(--mute)}
       var p=document.createElement("p"); p.textContent=t; into.appendChild(p);
     });
   }
-  function buildPage(opts){
+  function buildPage(){
     var wrap=document.createElement("div"); wrap.className="page";
     var art=document.createElement("article"); art.className="card"; wrap.appendChild(art);
     var fig=document.createElement("figure"); fig.hidden=true;
     var img=document.createElement("img"), cap=document.createElement("figcaption");
     fig.appendChild(img); fig.appendChild(cap); art.appendChild(fig);
     var st=document.createElement("div"); st.className="story"; art.appendChild(st);
-    var pg={el:wrap,fig:fig,img:img,cap:cap,story:st};
-    fillPage(pg,opts);
-    return pg;
+    return {el:wrap,fig:fig,img:img,cap:cap,story:st,data:{}};
   }
-  function fillPage(pg,opts){
-    pg.story.innerHTML="";
-    if(opts.title){ var h=document.createElement("h2"); h.textContent=opts.title; pg.story.appendChild(h); }
-    if(opts.note){ var n=document.createElement("div"); n.className="you"; n.textContent=opts.note; pg.story.appendChild(n); }
-    paras(pg.story,opts.text);
+  function render(pg){
+    var d=words(pg); renderCaption(pg);
+    if(!d) return;
+    hush(pg.story);
+    var note=pg.opt?option(pg.opt)[0]:(pg.noteKey?t(pg.noteKey):d.note);
+    if(d.title){ var h=document.createElement("h2"); h.textContent=d.title; pg.story.appendChild(h); }
+    if(note){ var n=document.createElement("div"); n.className="you"; n.textContent=note; pg.story.appendChild(n); }
+    paras(pg.story,d.text);
   }
   function index(){ return Math.max(0,Math.min(pages.length-1,Math.round(book.scrollLeft/(book.clientWidth||1)))); }
   function updateNav(){
     var i=index();
-    ind.textContent="Page "+(i+1)+" of "+pages.length;
-    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!parts.length);
+    ind.textContent=t("page").replace("{i}",i+1).replace("{n}",pages.length);
+    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory());
   }
   function goTo(i,smooth){
     i=Math.max(0,Math.min(pages.length-1,i));
@@ -464,16 +625,16 @@ figcaption a{color:var(--mute)}
   };
   /* Past the last page, the narrator picks the next step and writes it */
   function carryOn(){
-    if(busy||!parts.length) return;
+    if(busy||!hasStory()) return;
     /* offer the plot development, the action and the character choice first */
     var order=[4,3,2,0,5,1];
-    var best=ideas.filter(function(x){return !taken[x.text];})
+    var best=ideas().filter(function(x){return !taken[x.text];})
       .sort(function(a,b){return order.indexOf(a.slot)-order.indexOf(b.slot);})
       .slice(0,3).map(function(x){return x.text.slice(0,150);});
-    turn(best.length
-      ? "Pick the one option below that follows most naturally, then continue the story from it: "+best.join(" | ")
-      : "Continue the story with the event that follows most naturally.",
-      "The narrator chose the next step");
+    var ask=lang==="es"
+      ? (best.length?"Elige la opción que siga con más naturalidad y continúa la historia desde ella: ":"Continúa la historia con lo que ocurra con más naturalidad.")
+      : (best.length?"Pick the one option below that follows most naturally, then continue the story from it: ":"Continue the story with the event that follows most naturally.");
+    turn(ask+best.join(" | "),{noteKey:"chose"});
   }
   window.addEventListener("resize",function(){ goTo(index(),false); });
   document.addEventListener("keydown",function(e){
@@ -483,19 +644,22 @@ figcaption a{color:var(--mute)}
   });
 
   /* ---------- Choices: only what the Worker wrote for this story ---------- */
-  /* Each story choice keeps its place in the set of six, which decides its tab */
-  function setChoices(list){ ideas=list.map(function(text,i){return {text:text,slot:i};}); deal(); }
+  function ideas(){ return ideasBy[lang]||ideasBy.en||ideasBy.es||[]; }
+  function setChoices(list,l){
+    ideasBy={}; ideasBy[l]=list.map(function(text,i){return {text:text,slot:i};}); deal();
+  }
   function visibleChoices(){
-    var map=TABS.filter(function(t){return t[0]===tab;})[0][2];
-    var own=ideas.filter(function(x){return (!map||map.indexOf(x.slot)>=0)&&!taken[x.text];}).map(function(x){return {label:x.text,send:x.text,ai:true};});
-    return own.concat((hand[tab]||[]).map(function(o){return {label:o[0],send:o[1]};}));
+    var map=TABS.filter(function(x){return x[0]===tab;})[0][1];
+    var own=ideas().filter(function(x){return (!map||map.indexOf(x.slot)>=0)&&!taken[x.text];})
+      .map(function(x){return {label:x.text,send:x.text,ai:true,meta:{used:x.text}};});
+    return own.concat((hand[tab]||[]).map(function(id){ var o=option(id); return {label:o[0],send:o[1],meta:{opt:id,used:id}}; }));
   }
   function renderTabs(){
     tabsEl.innerHTML="";
-    TABS.forEach(function(t){
+    TABS.forEach(function(x){
       var b=document.createElement("button"); b.className="tab"; b.type="button"; b.setAttribute("role","tab");
-      b.setAttribute("aria-selected",String(tab===t[0])); b.textContent=t[1];
-      b.onclick=function(){ tab=t[0]; renderTabs(); renderPills(); };
+      b.setAttribute("aria-selected",String(tab===x[0])); b.textContent=TAB_NAMES[lang][x[0]];
+      b.onclick=function(){ tab=x[0]; renderTabs(); renderPills(); };
       tabsEl.appendChild(b);
     });
   }
@@ -503,10 +667,50 @@ figcaption a{color:var(--mute)}
     pillsEl.innerHTML="";
     visibleChoices().forEach(function(o){
       var b=document.createElement("button"); b.className=o.ai?"pill ai":"pill"; b.type="button"; b.textContent=o.label; b.disabled=busy;
-      b.onclick=function(){ turn(o.send,o.label); };
+      b.onclick=function(){ turn(o.send,o.meta.opt?o.meta:{note:o.label,used:o.meta.used}); };
       pillsEl.appendChild(b);
     });
-    ideasEl.textContent="";
+    hush(ideasEl);
+  }
+
+  /* ---------- Switching flag: translate what is already on screen ---------- */
+  function translate(list,l){
+    return post({mode:"translate",lang:l,texts:list}).then(function(d){
+      var out=d&&d.texts;
+      if(!Array.isArray(out)||out.length!==list.length||list.some(function(x,i){return x&&!out[i];})) throw new Error("translation");
+      return out;
+    });
+  }
+  function translatePages(){
+    if(busy||!hasStory()||failed===lang) return;
+    var l=lang, id=runId;
+    var waiting=pages.filter(function(p){return !p.data[l]&&words(p);});
+    var needIdeas=!ideasBy[l]&&ideas().length;
+    if(!waiting.length&&!needIdeas) return;
+    setBusy(true); say(working,"translating",true);
+    waiting.reduce(function(chain,p){
+      return chain.then(function(){
+        if(id!==runId) return;
+        var d=words(p);
+        return translate([d.title||"",d.note||"",d.text],l).then(function(r){
+          if(id!==runId) return;
+          p.data[l]={title:r[0],note:r[1],text:r[2]}; render(p);
+        });
+      });
+    },Promise.resolve()).then(function(){
+      if(id!==runId||!needIdeas) return;
+      var list=ideas();
+      return translate(list.map(function(x){return x.text;}),l).then(function(r){
+        if(id===runId) ideasBy[l]=list.map(function(x,i){return {text:r[i],slot:x.slot};});
+      });
+    }).then(function(){
+      if(id===runId) hush(working);
+    }).catch(function(){
+      if(id===runId){ failed=l; say(working,"transFail"); }
+    }).then(function(){
+      if(id!==runId) return;
+      renderPills(); setBusy(false);
+    });
   }
 
   /* A new refreshSeed asks for new angles; the passage in the reply is set aside */
@@ -516,30 +720,36 @@ figcaption a{color:var(--mute)}
     var ask="Reader request: keep the story exactly where it is and offer six fresh continuation choices, "+
       "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
       "one about a character, two scene moves, one more about a character. Keep your passage to one short sentence."+
-      (ideas.length?" Explore directions other than these: "+ideas.map(function(x){return x.text;}).join(" | "):"");
-    setBusy(true); deal(); renderPills(); refreshB.textContent="Refreshing…"; ideasEl.textContent="Gathering new directions…";
-    post({mode:"chat",storyContext:context(),messages:chatHistory.concat([{role:"user",content:ask}]),refreshSeed:token()}).then(function(d){
+      (ideas().length?" Explore directions other than these: "+ideas().map(function(x){return x.text;}).join(" | "):"");
+    var rl=lang;
+    setBusy(true); deal(); renderPills(); say(refreshB,"refreshing"); say(ideasEl,"gathering");
+    post({mode:"chat",lang:rl,storyContext:context(),messages:history().concat([{role:"user",content:ask}]),refreshSeed:token()}).then(function(d){
       if(id!==runId) return;
       var fresh=normReply(d).choices; if(!fresh.length) throw new Error("empty");
-      setChoices(fresh); renderPills();
+      setChoices(fresh,rl); renderPills();
     }).catch(function(){
-      if(id===runId) ideasEl.textContent="Fresh ideas are still brewing. Tap “Refresh ideas” once more.";
-    }).then(function(){ refreshB.textContent="↻ Refresh ideas"; if(id===runId) setBusy(false); });
+      if(id===runId) say(ideasEl,"brewing");
+    }).then(function(){ say(refreshB,"refresh"); if(id===runId) setBusy(false); });
   }
   refreshB.onclick=refreshIdeas;
 
   /* ---------- Opening: photo first, then a story written for it ---------- */
-  function storyRequest(seed,hit,angle,photo,note){
-    var payload={mode:"story",prompt:photo?(note||""):seed,startAngle:angle,refreshSeed:token()};
+  function storyRequest(seed,hit,photo,note,l){
+    var payload={mode:"story",lang:l,prompt:photo?(note||""):seed,startAngle:DEFAULT_ANGLE[l],refreshSeed:token()};
     if(hit) payload.photoDescription=describe(hit);
     if(photo) payload.imageBase64=photo;
     return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
   }
+  /* Store a fresh opening in the language it was written in */
+  function setOpening(pg,d,l){
+    pg.data={}; pg.data[l]={title:d.title||T[l].yourStory,note:"",text:d.story};
+    chatHistory=[]; setChoices(d.choices,l); failed="";
+  }
   function begin(){
     var id=++runId; used={};
     var seed=nextSeed();
-    bookWrap.hidden=true; setBusy(true); working.textContent="";
-    loading(status,"Finding your opening scene…");
+    bookWrap.hidden=true; setBusy(true); hush(working);
+    say(status,"finding",true);
     function scout(tries){
       return findImage(seed).then(function(hit){
         if(hit||tries<2||id!==runId) return hit;
@@ -548,13 +758,15 @@ figcaption a{color:var(--mute)}
     }
     scout(3).then(function(hit){
       if(id!==runId) return;
-      loading(status,"Writing your story…");
-      return storyRequest(seed,hit,DEFAULT_ANGLE).then(function(d){
+      say(status,"writing",true);
+      var l=lang;
+      return storyRequest(seed,hit,null,"",l).then(function(d){
         if(id!==runId) return;
-        cur={seed:seed,hit:hit};
-        title=d.title||"Your story"; parts=[d.story]; chatHistory=[]; taken={}; setChoices(d.choices); tab="all";
+        cur={seed:seed};
+        taken={}; tab="all";
         book.innerHTML=""; pages=[];
-        var pg=buildPage({title:title,text:d.story}); pages.push(pg); book.appendChild(pg.el);
+        var pg=buildPage(); pages.push(pg); book.appendChild(pg.el);
+        setOpening(pg,d,l); render(pg);
         status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
         if(hit) fillFigure(pg,hit,seed);
         else if(d.imageQuery) findImage(d.imageQuery).then(function(h){ if(id===runId) fillFigure(pg,h,d.imageQuery); });
@@ -562,38 +774,42 @@ figcaption a{color:var(--mute)}
         window.scrollTo({top:0});
       });
     }).catch(function(){
-      if(id===runId) retry("The first page needs a moment. Let’s give it another go.",begin);
+      if(id===runId) retry("firstFail",begin);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
   /* ---------- Each choice or message adds a page with its own photo ---------- */
-  function turn(instruction,label){
+  function turn(instruction,meta){
     if(busy) return;
-    var shown=label||instruction;
+    var typed=!meta; meta=meta||{note:instruction};
+    var l=lang, id=runId;
     setBusy(true); msg.value=""; setOpen(false);
-    loading(working,"The narrator is writing the next page…");
+    say(working,"nextPage",true);
     chatHistory.push({role:"user",content:instruction});
-    var id=runId;
-    post({mode:"chat",storyContext:context(),messages:chatHistory}).then(function(d){
+    post({mode:"chat",lang:l,storyContext:context(),messages:history()}).then(function(d){
       if(id!==runId) return;
       var nr=normReply(d); if(!nr.passage) throw new Error("empty");
-      if(label) taken[label]=1;
-      parts.push(nr.passage);
+      if(meta.used) taken[meta.used]=1;
+      var pg=buildPage(); pg.opt=meta.opt; pg.noteKey=meta.noteKey;
+      pg.data[l]={title:"",note:meta.note||"",text:nr.passage};
+      pages.push(pg); book.appendChild(pg.el);
       chatHistory.push({role:"assistant",content:nr.passage});
-      setChoices(nr.choices); tab="all";
-      var pg=buildPage({text:nr.passage,note:shown}); pages.push(pg); book.appendChild(pg.el);
-      working.textContent="";
+      setChoices(nr.choices,l); tab="all"; failed="";
+      render(pg); hush(working);
       renderTabs(); renderPills();
       requestAnimationFrame(function(){
         goTo(pages.length-1,true);
         var bar=prevB.parentNode; if(bar.getBoundingClientRect().top>window.innerHeight*0.5) bar.scrollIntoView({behavior:"smooth",block:"start"});
       });
       noteRow.hidden=true;
-      illustrate(pg,[nr.imageQuery,title,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
+      /* photo searches stay in English, where the library is richest */
+      var head=pages[0].data.en?pages[0].data.en.title:"";
+      illustrate(pg,[nr.imageQuery,head,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
     }).catch(function(){
+      if(id!==runId) return;
       chatHistory.pop();
-      working.textContent="The narrator is gathering their thoughts. Send your message once more.";
-      if(!label) msg.value=instruction;
+      say(working,"turnFail");
+      if(typed) msg.value=instruction;
       setOpen(true);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
@@ -616,45 +832,47 @@ figcaption a{color:var(--mute)}
   }
   function takePhoto(file){
     if(!file) return;
-    if(!/^image\//.test(file.type)){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; return; }
-    resize(file).then(openFromPhoto).catch(function(){ status.hidden=false; status.textContent="Choose a JPG, PNG or WebP photo to begin."; });
+    function reject(){ say(status,"badFile"); }
+    if(!/^image\//.test(file.type)) return reject();
+    resize(file).then(openFromPhoto).catch(reject);
   }
   function openFromPhoto(photo){
     var id=++runId; used={};
-    cur={seed:"",hit:null,photo:photo}; title=""; parts=[]; chatHistory=[]; taken={}; setChoices([]); tab="all"; note.value="";
+    cur={seed:"",photo:photo}; chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
     book.innerHTML=""; pages=[];
-    var pg=buildPage({text:""}); pages.push(pg); book.appendChild(pg.el);
-    pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.alt="Your photograph"; pg.img.src=photo;
-    pg.cap.textContent="Your photograph";
-    status.hidden=true; bookWrap.hidden=false; working.textContent="";
+    var pg=buildPage(); pg.own=true; pages.push(pg); book.appendChild(pg.el);
+    pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.src=photo;
+    renderCaption(pg);
+    status.hidden=true; bookWrap.hidden=false; hush(working);
     goTo(0,false); updateNav(); window.scrollTo({top:0});
     writePhotoStory(id);
   }
   function writePhotoStory(id){
-    var pg=pages[0];
+    var pg=pages[0], l=lang;
     setBusy(true); nextCard.hidden=true; noteRow.hidden=true;
-    loading(pg.story,"Reading your photograph…");
-    storyRequest("",null,DEFAULT_ANGLE,cur.photo,"").then(function(d){
+    pg.story.innerHTML=""; say(pg.story,"reading",true);
+    storyRequest("",null,cur.photo,"",l).then(function(d){
       if(id!==runId) return;
-      title=d.title||"Your story"; parts=[d.story]; setChoices(d.choices);
-      fillPage(pg,{title:title,text:d.story});
+      setOpening(pg,d,l); render(pg);
       nextCard.hidden=false; noteRow.hidden=false; renderTabs(); renderPills();
     }).catch(function(){
       if(id!==runId) return;
-      pg.story.innerHTML='<div class="status">Your photograph is ready. Let’s give the story another go.<br><button class="btn ghost" type="button">Try again</button></div>';
-      pg.story.querySelector("button").onclick=function(){ writePhotoStory(id); };
+      hush(pg.story);
+      var box=document.createElement("div"); box.className="status";
+      var x=document.createElement("p"), b=document.createElement("button");
+      b.className="btn ghost"; b.type="button"; say(x,"photoFail"); say(b,"again"); b.onclick=function(){ writePhotoStory(id); };
+      box.appendChild(x); box.appendChild(b); pg.story.appendChild(box);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
   function rewriteOpening(){
-    var n=note.value.trim(), id=runId;
+    var n=note.value.trim(), id=runId, l=lang;
     if(busy||!n) return;
-    setBusy(true); loading(working,"Reframing your opening…");
-    storyRequest("",null,DEFAULT_ANGLE,cur.photo,n).then(function(d){
+    setBusy(true); say(working,"reframing",true);
+    storyRequest("",null,cur.photo,n,l).then(function(d){
       if(id!==runId) return;
-      title=d.title||title; parts=[d.story]; chatHistory=[]; setChoices(d.choices);
-      fillPage(pages[0],{title:title,text:d.story}); working.textContent=""; renderPills();
+      setOpening(pages[0],d,l); render(pages[0]); hush(working); renderPills();
     }).catch(function(){
-      if(id===runId) working.textContent="The narrator is gathering their thoughts. Tap “Rewrite opening” once more.";
+      if(id===runId) say(working,"rewriteFail");
     }).then(function(){ if(id===runId) setBusy(false); });
   }
   $("photoBtn").onclick=function(){ fileIn.click(); };
@@ -696,16 +914,37 @@ figcaption a{color:var(--mute)}
   dropBtn.onclick=function(){ setOpen(dropBtn.getAttribute("aria-expanded")!=="true"); };
 
   var topicsEl=$("topics");
-  [""].concat(Object.keys(TOPICS)).forEach(function(k){
-    var b=document.createElement("button"); b.className="pill"; b.type="button"; b.textContent=k||"Surprise me";
-    b.setAttribute("aria-pressed",String(topic===k));
+  function renderTopics(){
+    topicsEl.innerHTML="";
+    [""].concat(Object.keys(TOPICS)).forEach(function(k){
+      var b=document.createElement("button"); b.className="pill"; b.type="button";
+      b.textContent=k?(lang==="es"?TOPIC_ES[k]||k:k):t("surprise");
+      b.setAttribute("aria-pressed",String(topic===k));
+      b.onclick=function(){
+        topic=k; try{ localStorage.setItem("fable.topic",k); }catch(e){}
+        renderTopics(); setOpen(false); begin();
+      };
+      topicsEl.appendChild(b);
+    });
+  }
+  function applyLang(){
+    document.documentElement.lang=lang==="es"?"es-ES":"en";
+    document.querySelectorAll("[data-k]").forEach(put);
+    document.querySelectorAll("[data-ph]").forEach(function(x){ x.placeholder=t(x.dataset.ph); });
+    document.querySelectorAll("[data-aria]").forEach(function(x){ x.setAttribute("aria-label",t(x.dataset.aria)); });
+    document.querySelectorAll("[data-help]").forEach(function(x){ x.hidden=x.dataset.help!==lang; });
+    document.querySelectorAll(".flag").forEach(function(x){ x.setAttribute("aria-pressed",String(x.dataset.lang===lang)); });
+    renderTopics();
+    if(pages.length){ pages.forEach(render); renderTabs(); renderPills(); updateNav(); }
+  }
+  document.querySelectorAll(".flag").forEach(function(b){
     b.onclick=function(){
-      topic=k; try{ localStorage.setItem("fable.topic",k); }catch(e){}
-      topicsEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",String(x===b)); });
-      setOpen(false); begin();
+      lang=b.dataset.lang; failed="";
+      try{ localStorage.setItem("fable.lang",lang); }catch(e){}
+      applyLang(); translatePages();
     };
-    topicsEl.appendChild(b);
   });
+  applyLang();
 
   begin();
 })();
