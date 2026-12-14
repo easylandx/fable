@@ -148,6 +148,37 @@ figcaption a{color:var(--mute)}
 .flag[aria-pressed="true"]{border-color:var(--accent)}
 .flag[aria-pressed="false"]{opacity:.55}
 [hidden]{display:none!important}
+
+/* Page tools, PDF window and printed book */
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.tools span{margin-right:auto;font-size:13px;color:var(--mute)}
+.tools span:empty{margin:0}
+.pdfrow{display:flex;justify-content:center;margin-top:14px}
+.pdfbox input{display:block;width:100%;margin:6px 0 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.pdfbox label{display:block;margin-top:16px;font-size:14px;font-weight:500}
+.pdfbox p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.pdfbox .btn{width:100%}
+.pdfbox .help-head .btn{width:auto}
+#printBook{display:none}
+@page{margin:16mm}
+@media print{
+  body.has-print{padding:0;background:#fff}
+  body.has-print>*{display:none!important}
+  body.has-print>#printBook{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sheet figure{border:0;background:none;margin:0 0 7mm;break-inside:avoid}
+  .sheet figure img{width:auto;max-width:100%;max-height:95mm;margin:0 auto;object-fit:contain}
+  .sheet figcaption{padding:2mm 0 0;text-align:center;font-size:8pt;color:#666}
+  .sheet p{margin:0 0 1em;font:12.5pt/1.7 var(--serif);orphans:3;widows:3}
+  .sheet .num{margin-top:8mm;text-align:center;font:9pt var(--ui);color:#777}
+  .sheet .fin{margin-top:8mm;text-align:center;font-style:italic}
+  .cover{text-align:center}
+  .cover .bars i{display:block;height:4mm;margin-bottom:2mm;border-radius:2mm}
+  .cover h1{margin:12mm 0 4mm;font:400 34pt/1.15 var(--serif)}
+  .cover .by{margin:0 0 10mm;font-style:italic;text-align:center}
+  .cover .brandline{margin-top:10mm;text-align:center;font:9pt var(--ui);color:#777}
+}
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav{gap:6px}.nav .btn{padding:8px;font-size:12.5px;white-space:nowrap}.nav span{font-size:12px;white-space:nowrap}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
@@ -213,6 +244,7 @@ figcaption a{color:var(--mute)}
       <button class="btn ghost" id="nextPage" data-k="next">Next Page</button>
     </div>
     <div class="book" id="book" aria-live="polite"></div>
+    <div class="pdfrow"><button class="btn ghost" id="pdfBtn" type="button" data-k="pdfBtn">Save as PDF</button></div>
 
     <div class="row noterow" id="noteRow" hidden>
       <input id="note" type="text" data-ph="notePh" placeholder="Add a name or mood (optional)" data-aria="noteLabel" aria-label="Name or mood for your photograph" autocomplete="off" maxlength="200">
@@ -222,6 +254,18 @@ figcaption a{color:var(--mute)}
   </main>
   <footer><span data-k="madeBy">Created by</span> <a href="https://easylandx.github.io">EasyLandX</a></footer>
 </div>
+
+<dialog class="card help pdfbox" id="pdf" aria-labelledby="pdfTitle">
+  <div class="help-head">
+    <h2 id="pdfTitle" data-k="pdfBtn">Save as PDF</h2>
+    <button class="btn ghost" id="pdfClose" type="button" data-k="close">Close</button>
+  </div>
+  <label for="author" data-k="authorLabel">Your name for the cover (optional)</label>
+  <input id="author" type="text" maxlength="60" autocomplete="name">
+  <p data-k="pdfHint"></p>
+  <p id="pdfNote" role="status"></p>
+  <button class="btn" id="pdfGo" type="button" data-k="pdfGo">Create PDF</button>
+</dialog>
 
 <dialog class="card help" id="help" aria-labelledby="helpTitle">
   <div class="help-head">
@@ -240,6 +284,9 @@ figcaption a{color:var(--mute)}
     <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
     <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. A photo you upload while the box is filled follows it too.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
+    <li><b>Swap a picture.</b> Tap “Another photo” under a page to search again.</li>
+    <li><b>Share a page.</b> “Share page” sends that page’s text on WhatsApp, with a link to Fable to start a new story.</li>
+    <li><b>Keep the book.</b> Tap “Save as PDF”, add your name if you like, and choose “Save as PDF” in the print window.</li>
   </ol>
 
   <h3>How it works</h3>
@@ -260,6 +307,9 @@ figcaption a{color:var(--mute)}
     <li><b>Usa tu foto.</b> Toca «Tu foto» o arrastra una imagen a la página. Añade un nombre o ambiente y toca «Reescribir el comienzo».</li>
     <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Una foto que subas con la casilla llena también la seguirá.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
+    <li><b>Cambia una imagen.</b> Toca «Otra foto» bajo una página para buscar de nuevo.</li>
+    <li><b>Comparte una página.</b> «Compartir página» envía el texto de esa página por WhatsApp, con un enlace a Fable para empezar otra historia.</li>
+    <li><b>Guarda el libro.</b> Toca «Guardar en PDF», añade tu nombre si quieres y elige «Guardar como PDF» en la ventana de impresión.</li>
   </ol>
 
   <h3>Cómo funciona</h3>
@@ -297,6 +347,8 @@ figcaption a{color:var(--mute)}
   var T = {
    "en": {
     "photoBtn": "Your photo",
+    "another": "Another photo", "searching": "Searching…", "noPhoto": "No other photo found. Try again later.", "sharePage": "Share page",
+    "pdfBtn": "Save as PDF", "authorLabel": "Your name for the cover (optional)", "pdfGo": "Create PDF", "pdfHint": "In the print window, choose “Save as PDF”.", "pdfWait": "Preparing your book…", "pdfInApp": "This in-app browser may not print. If nothing happens, open Fable in Chrome or Safari and make your book there.", "by": "A story by {n}", "toBe": "To be continued", "shareStart": "Start your own story on Fable:",
     "aiArt": "Illustration drawn by AI (FLUX.1 schnell)",
     "madeBy": "Created by",
     "shareLabel": "Share on WhatsApp",
@@ -345,6 +397,8 @@ figcaption a{color:var(--mute)}
    },
    "es": {
     "photoBtn": "Tu foto",
+    "another": "Otra foto", "searching": "Buscando…", "noPhoto": "No hay otra foto. Prueba más tarde.", "sharePage": "Compartir página",
+    "pdfBtn": "Guardar en PDF", "authorLabel": "Tu nombre para la portada (opcional)", "pdfGo": "Crear PDF", "pdfHint": "En la ventana de impresión, elige «Guardar como PDF».", "pdfWait": "Preparando tu libro…", "pdfInApp": "Este navegador integrado quizá no imprima. Si no pasa nada, abre Fable en Chrome o Safari y crea allí tu libro.", "by": "Una historia de {n}", "toBe": "Continuará", "shareStart": "Empieza tu propia historia en Fable:",
     "aiArt": "Ilustración creada con IA (FLUX.1 schnell)",
     "madeBy": "Creado por",
     "shareLabel": "Compartir por WhatsApp",
@@ -507,7 +561,7 @@ figcaption a{color:var(--mute)}
     return chatHistory.map(function(m){ return m.role==="assistant"?{role:m.role,content:words(pages[++k]).text}:m; });
   }
   function setBusy(b){
-    busy=b; sendBtn.disabled=b||ended(); refreshB.disabled=b||ended(); rewriteB.disabled=b;
+    busy=b; sendBtn.disabled=b||ended(); refreshB.disabled=b||ended(); rewriteB.disabled=b; $("pdfBtn").disabled=b||!hasStory();
     if(pages.length) updateNav();
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
     if(!b) setTimeout(translatePages,0);
@@ -715,11 +769,40 @@ figcaption a{color:var(--mute)}
     var img=document.createElement("img"), cap=document.createElement("figcaption");
     fig.appendChild(img); fig.appendChild(cap); art.appendChild(fig);
     var st=document.createElement("div"); st.className="story"; art.appendChild(st);
-    return {el:wrap,fig:fig,img:img,cap:cap,story:st,data:{}};
+    var tools=document.createElement("div"); tools.className="tools"; tools.hidden=true; art.appendChild(tools);
+    var info=document.createElement("span"); info.setAttribute("role","status"); tools.appendChild(info);
+    function tool(k,fn){
+      var b=document.createElement("button"); b.className="btn ghost"; b.type="button";
+      say(b,k); b.onclick=fn; tools.appendChild(b); return b;
+    }
+    var pg={el:wrap,fig:fig,img:img,cap:cap,story:st,data:{},tools:tools,info:info,queries:[],tries:0};
+    pg.swap=tool("another",function(){ anotherPhoto(pg); });
+    tool("sharePage",function(){ sharePage(pg); });
+    return pg;
+  }
+  /* Search words for a page, best first. They stay with the page for "Another photo" */
+  function wordsFor(list){
+    return list.filter(function(q,i){ return q&&list.indexOf(q)===i; });
+  }
+  /* Each tap starts from the next set of words, so a poor match is not searched for ever */
+  function anotherPhoto(pg){
+    var list=pg.queries.length?pg.queries:[pickOne(SEEDS)], start=pg.tries++%list.length, id=runId, k=0;
+    pg.swap.disabled=true; hush(pg.info); say(pg.swap,"searching");
+    function done(){ pg.swap.disabled=false; say(pg.swap,"another"); }
+    (function look(){
+      if(k>=list.length){ done(); say(pg.info,"noPhoto"); return; }
+      var q=list[(start+k++)%list.length];
+      findImage(q).then(function(h){
+        if(id!==runId) return;
+        if(!h) return look();
+        pg.ai=false; pg.fig.className=""; fillFigure(pg,h,q); done();
+      });
+    })();
   }
   function render(pg){
     var d=words(pg); renderCaption(pg);
     if(!d) return;
+    pg.tools.hidden=false; pg.swap.hidden=!!pg.own;
     hush(pg.story);
     var note=pg.opt?option(pg.opt)[0]:(pg.noteKey?t(pg.noteKey):d.note);
     if(d.title){ var h=document.createElement("h2"); h.textContent=d.title; pg.story.appendChild(h); }
@@ -759,7 +842,7 @@ figcaption a{color:var(--mute)}
   }
   window.addEventListener("resize",function(){ goTo(index(),false); });
   document.addEventListener("keydown",function(e){
-    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("help").open) return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("help").open||$("pdf").open) return;
     if(e.key==="ArrowLeft") goTo(index()-1,true);
     if(e.key==="ArrowRight") goTo(index()+1,true);
   });
@@ -888,7 +971,7 @@ figcaption a{color:var(--mute)}
         taken={}; tab="all";
         book.innerHTML=""; pages=[];
         var pg=buildPage(); pages.push(pg); book.appendChild(pg.el);
-        setOpening(pg,d,l); render(pg);
+        setOpening(pg,d,l); pg.queries=wordsFor([seed,d.imageQuery]); render(pg);
         status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
         if(hit) fillFigure(pg,hit,seed);
         else illustrate(pg,[d.imageQuery,seed],id);
@@ -912,7 +995,7 @@ figcaption a{color:var(--mute)}
       cur={seed:nextSeed()}; taken={}; tab="all";
       book.innerHTML=""; pages=[];
       var pg=buildPage(); pages.push(pg); book.appendChild(pg.el);
-      setOpening(pg,d,l); render(pg);
+      setOpening(pg,d,l); pg.queries=wordsFor([d.imageQuery,l==="en"?d.title:""]); render(pg);
       status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
       illustrate(pg,[d.imageQuery,cur.seed],id);
       goTo(0,false); updateNav(); renderTabs(); renderPills();
@@ -960,6 +1043,7 @@ figcaption a{color:var(--mute)}
       noteRow.hidden=true;
       /* photo searches stay in English, where the library is richest */
       var head=pages[0].data.en?pages[0].data.en.title:"";
+      pg.queries=wordsFor([nr.imageQuery,head,bk?"":cur.seed]);
       illustrate(pg,[nr.imageQuery,head,cur.seed||SEEDS[Math.floor(Math.random()*SEEDS.length)],SEEDS[Math.floor(Math.random()*SEEDS.length)]],id);
     }).catch(function(){
       if(id!==runId) return;
@@ -1057,12 +1141,87 @@ figcaption a{color:var(--mute)}
   var help=$("help");
   /* WhatsApp: on a phone, straight into the app; on a computer, WhatsApp Web in a new tab,
      which avoids the browser's "Open WhatsApp?" window that appears when a site launches the desktop app */
-  $("shareBtn").onclick=function(){
-    var text=encodeURIComponent(t("shareMsg")+" https://easylandx.github.io/fable/");
+  function whatsApp(message){
+    var text=encodeURIComponent(message);
     var phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
     if(phone){ window.location.href="https://wa.me/?text="+text; return; }
     var w=window.open("https://web.whatsapp.com/send?text="+text,"_blank");
     if(!w) window.location.href="https://web.whatsapp.com/send?text="+text;
+  }
+  $("shareBtn").onclick=function(){ whatsApp(t("shareMsg")+" https://easylandx.github.io/fable/"); };
+  function sharePage(pg){
+    var d=words(pg); if(!d) return;
+    var head=words(pages[0]).title, body=d.text;
+    if(body.length>3000) body=body.slice(0,3000).replace(/\s+\S*$/,"")+"…";
+    whatsApp("*"+head+"* · "+t("page").replace("{i}",pages.indexOf(pg)+1).replace("{n}",pages.length)+"\n\n"+body+"\n\n"+t("shareStart")+" https://easylandx.github.io/fable/");
+  }
+
+  /* ---------- PDF: a print layout of the book, saved from the print window ---------- */
+  var pdf=$("pdf"), pageTitle=document.title;
+  function el(tag,cls,text){ var x=document.createElement(tag); if(cls) x.className=cls; if(text) x.textContent=text; return x; }
+  function printFigure(pg){
+    if(pg.fig.hidden||!pg.img.getAttribute("src")) return null;
+    var f=el("figure"), im=el("img"), c=el("figcaption");
+    im.src=pg.img.src; im.alt=pg.img.alt;
+    Array.prototype.forEach.call(pg.cap.childNodes,function(n){ c.appendChild(n.cloneNode(true)); });
+    var m=pg.hit&&!pg.own&&pg.hit.info.extmetadata, url=m&&m.LicenseUrl&&m.LicenseUrl.value;
+    if(/^https?:/i.test(url||"")){ var a=el("a","",url); a.href=url; c.appendChild(el("br")); c.appendChild(a); }
+    f.appendChild(im); f.appendChild(c); return f;
+  }
+  function clearPrint(){
+    var old=$("printBook"); if(old) old.remove();
+    document.body.classList.remove("has-print"); document.title=pageTitle;
+  }
+  function buildPrint(author){
+    clearPrint();
+    var box=el("div"); box.id="printBook";
+    var title=words(pages[0]).title||t("yourStory");
+    var cover=el("section","sheet cover"), bars=el("div","bars");
+    ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(c){ var i=el("i"); i.style.background=c; bars.appendChild(i); });
+    cover.appendChild(bars); cover.appendChild(el("h1","",title));
+    if(author) cover.appendChild(el("p","by",t("by").replace("{n}",author)));
+    var first=printFigure(pages[0]); if(first) cover.appendChild(first);
+    cover.appendChild(el("p","brandline","Fable · easylandx.github.io/fable"));
+    box.appendChild(cover);
+    pages.forEach(function(pg,i){
+      var s=el("section","sheet");
+      var f=i?printFigure(pg):null; if(f) s.appendChild(f); /* page 1's photo is on the cover */
+      paras(s,words(pg).text);
+      if(i===pages.length-1) s.appendChild(el("p","fin",t(ended()?"endMark":"toBe")));
+      s.appendChild(el("div","num",String(i+1)));
+      box.appendChild(s);
+    });
+    document.body.appendChild(box); document.body.classList.add("has-print"); document.title=title;
+    return box;
+  }
+  /* Wait for the pictures, but never for more than 8 seconds; drop any that fail */
+  function loaded(box){
+    var all=Array.prototype.map.call(box.querySelectorAll("img"),function(im){
+      return new Promise(function(res){
+        function bad(){ im.parentNode.remove(); res(); }
+        if(im.complete){ if(im.naturalWidth) res(); else bad(); return; }
+        im.onload=res; im.onerror=bad;
+      });
+    });
+    return Promise.race([Promise.all(all),new Promise(function(res){ setTimeout(res,8000); })]);
+  }
+  $("pdfBtn").onclick=function(){
+    if(!hasStory()) return;
+    var inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent);
+    if(inApp) say($("pdfNote"),"pdfInApp"); else hush($("pdfNote"));
+    pdf.showModal();
+  };
+  $("pdfClose").onclick=function(){ pdf.close(); };
+  $("pdfGo").onclick=function(){
+    var go=$("pdfGo"), id=runId;
+    go.disabled=true; say(go,"pdfWait");
+    loaded(buildPrint($("author").value.trim())).then(function(){
+      go.disabled=false; say(go,"pdfGo");
+      if(id!==runId||!pdf.open){ clearPrint(); return; }
+      pdf.close(); window.print();
+      /* Some phones draw the pages after print() returns, so tidy up on the next tap */
+      setTimeout(function(){ document.addEventListener("pointerdown",clearPrint,{once:true}); },500);
+    });
   };
   $("infoBtn").onclick=function(){ help.showModal(); help.scrollTop=0; };
   $("helpClose").onclick=function(){ help.close(); };
