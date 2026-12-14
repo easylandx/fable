@@ -201,7 +201,10 @@ figcaption a{color:var(--mute)}
 #keyHelp{margin:0 0 14px}#keyHelp h4{margin:14px 0 4px;font-size:14px}#keyHelp ol{margin:0;padding-left:20px;font-size:13px;line-height:1.6}#keyHelp a{color:var(--accent)}
 #keyHelpBtn,#keyAboutBtn{margin:0 6px 12px 0}
 #keyAbout{margin:0 0 14px}#keyAbout ul{margin:0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--mute)}#keyAbout li{margin-bottom:6px}#keyAbout b{color:var(--ink)}
-#keyOpen{background:none;border:0;padding:8px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.keybtn{display:inline-block;background:#FFD166;color:#2D2A6E;border:0;border-radius:999px;padding:8px 16px;font:600 14px/1.2 var(--ui);cursor:pointer;transition:filter .15s}
+.keybtn:hover{filter:brightness(.95)}
+.keybtn:focus-visible{outline:2px solid #2D2A6E;outline-offset:3px}
+.help-key{margin:18px 0 0;text-align:center}
 @media print{
   body.has-print{padding:0;background:#fff}
   body.has-print>*{display:none!important}
@@ -338,7 +341,7 @@ figcaption a{color:var(--mute)}
     </div>
 
   </main>
-  <footer><span data-k="madeBy">Created by</span> <a href="https://easylandx.github.io">EasyLandX</a> · <button id="keyOpen" type="button">Mi llave de IA</button></footer>
+  <footer><span data-k="madeBy">Created by</span> <a href="https://easylandx.github.io">EasyLandX</a> · <button id="keyOpen" class="keybtn" type="button">Mi llave de IA</button></footer>
 </div>
 
 <div id="toast" role="status"></div>
@@ -439,6 +442,7 @@ figcaption a{color:var(--mute)}
   <p><b>Imágenes.</b> Las fotos se buscan en Wikimedia Commons por palabras clave, así que una foto puede no encajar del todo con la página. Si no se encuentra ninguna, la página queda sin imagen.</p>
   <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
   </div>
+<p class="help-key"><button id="keyOpen2" class="keybtn" type="button">Mi llave de IA</button></p>
 </dialog>
 
 <script>
@@ -723,6 +727,7 @@ figcaption a{color:var(--mute)}
     return asking;
   }
   $("keyOpen").onclick=function(){ askKey("own"); };
+  $("keyOpen2").onclick=function(){ var h=$("help"); if(h&&h.open) h.close(); askKey("own"); };
   function post(payload){
     if(!payload.lang) payload.lang=lang;
     var headers={"Content-Type":"application/json"}, mine=userKeys();
