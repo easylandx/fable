@@ -151,13 +151,13 @@ figcaption a{color:var(--mute)}
 [hidden]{display:none!important}
 
 /* Page tools, PDF window and printed book */
-.nav{gap:5px}
+.nav{gap:4px}
 .nav .btn{white-space:nowrap}
 .nav span#ind{font-size:12px;white-space:nowrap;margin:0 auto}
-.nav .btn.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:40px;height:38px;padding:0 4px;font-size:10px;line-height:11px}
+.nav .btn.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:36px;height:38px;padding:0 4px;font-size:10px;line-height:11px}
 .nav .act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .act span{font-size:10px;color:inherit}
-#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}
+#readBtn{--c:#6A3FB5}#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}
 .nav .btn.act,.nav .btn.act:hover:not(:disabled){background:var(--c);border-color:var(--c);color:#fff}
 .nav .btn.act:hover:not(:disabled){filter:brightness(1.1)}
 .nav .act.searching svg{animation:p 1s infinite ease-in-out}
@@ -191,8 +191,8 @@ figcaption a{color:var(--mute)}
   .sheet .brandline{margin-top:6mm;text-align:center;font:9pt var(--ui);color:#777}
 }
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
-@media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav .btn{padding:8px 7px;font-size:12.5px}}
-@media(max-width:350px){.nav{gap:3px}.nav .btn{padding:8px 5px;font-size:11.5px}.nav .btn.act{min-width:34px;padding:0 2px}.nav span#ind{font-size:11px}}
+@media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav .btn{padding:8px 5px;font-size:12.5px}}
+@media(max-width:350px){.nav{gap:2px}.nav .btn{padding:8px 3px;font-size:11px}.nav .btn.act{min-width:33px;padding:0 1px}.nav span#ind{font-size:11px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -252,8 +252,9 @@ figcaption a{color:var(--mute)}
     <button class="btn ghost" id="panelClose" type="button" data-k="panelClose">✕ Close</button>
     <div class="working" id="working" aria-live="polite"></div>
     <div class="nav">
-      <button class="btn ghost" id="prev" data-k="prev">‹ Previous</button>
+      <button class="btn ghost" id="prev" data-k="prev">‹ Back</button>
       <span id="ind">1/1</span>
+      <button class="btn ghost act" id="readBtn" type="button" data-aria="readLabel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span data-k="readShort"></span></button>
       <button class="btn ghost act" id="swapBtn" type="button" data-aria="another"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span data-k="photoShort"></span></button>
       <button class="btn ghost act" id="pageBtn" type="button" data-aria="sharePage"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg><span data-k="shareShort"></span></button>
       <button class="btn ghost act" id="pdfBtn" type="button" data-aria="pdfBtn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-k="pdfShort"></span></button>
@@ -301,6 +302,7 @@ figcaption a{color:var(--mute)}
     <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
     <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. Upload a photo and Fable writes the plot from what it shows. If you typed your own, it follows that instead. Edit the plot, then tap “Rewrite opening” to change the start.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
+    <li><b>Listen.</b> Tap “Read” to hear the page. It turns to the following pages by itself; tap “Stop” to end.</li>
     <li><b>Swap a picture.</b> Tap “Photo” above the page to search again.</li>
     <li><b>Share a page.</b> “Share” makes a picture of the page, with its photo and text, to send on WhatsApp.</li>
     <li><b>Keep the book.</b> Tap “PDF”, add your name if you like, and choose “Save as PDF” in the print window.</li>
@@ -317,13 +319,14 @@ figcaption a{color:var(--mute)}
   <h3>Cómo se usa</h3>
   <ol>
     <li><b>Lee el comienzo.</b> Al abrir Fable aparecen una historia y una foto.</li>
-    <li><b>Pasa la página.</b> En la última página, «Siguiente» deja que el narrador elija qué ocurre y lo escriba. También puedes deslizar entre páginas.</li>
+    <li><b>Pasa la página.</b> En la última página, «Sigue» deja que el narrador elija qué ocurre y lo escriba. También puedes deslizar entre páginas.</li>
     <li><b>Guía la historia.</b> Abre «Temas, trama y siguientes pasos», toca una opción o escribe tu idea y pulsa «Enviar».</li>
     <li><b>Busca ideas nuevas.</b> Las pestañas agrupan las opciones y «Otras ideas» trae más. El borde dorado señala las escritas para tu historia.</li>
     <li><b>Elige un tema.</b> Toca un tema para empezar otra historia, o «Nueva historia».</li>
     <li><b>Usa tu foto.</b> Toca «Tu foto» o arrastra una imagen a la página. Añade un nombre o ambiente y toca «Reescribir el comienzo».</li>
     <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Si subes una foto, Fable escribe la trama a partir de lo que muestra. Si has escrito la tuya, sigue esa. Edita la trama y toca «Reescribir el comienzo» para cambiar el principio.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
+    <li><b>Escucha.</b> Toca «Oír» para escuchar la página. Pasa solo a las siguientes; toca «Parar» para terminar.</li>
     <li><b>Cambia una imagen.</b> Toca «Foto» sobre la página para buscar de nuevo.</li>
     <li><b>Comparte una página.</b> «Enviar» crea una imagen de la página, con su foto y su texto, para enviarla por WhatsApp.</li>
     <li><b>Guarda el libro.</b> Toca «PDF», añade tu nombre si quieres y elige «Guardar como PDF» en la ventana de impresión.</li>
@@ -386,8 +389,9 @@ figcaption a{color:var(--mute)}
     "gathering": "Gathering new directions…",
     "brewing": "Fresh ideas are still brewing. Tap “Refresh ideas” once more.",
     "panelClose": "✕ Close",
-    "prev": "‹ Previous",
+    "prev": "‹ Back",
     "next": "Next ›",
+    "readShort": "Read", "stopShort": "Stop", "readLabel": "Read aloud", "stopLabel": "Stop reading", "noVoice": "This browser could not read aloud.",
     "photoShort": "Photo", "shareShort": "Share", "pdfShort": "PDF",
     "page": "Page {i} of {n}",
     "notePh": "Add a name or mood (optional)",
@@ -439,8 +443,9 @@ figcaption a{color:var(--mute)}
     "gathering": "Buscando nuevos caminos…",
     "brewing": "Las ideas nuevas siguen en marcha. Toca «Otras ideas» otra vez.",
     "panelClose": "✕ Cerrar",
-    "prev": "‹ Anterior",
-    "next": "Siguiente ›",
+    "prev": "‹ Atrás",
+    "next": "Sigue ›",
+    "readShort": "Oír", "stopShort": "Parar", "readLabel": "Leer en voz alta", "stopLabel": "Parar la lectura", "noVoice": "Este navegador no ha podido leer en voz alta.",
     "photoShort": "Foto", "shareShort": "Enviar", "pdfShort": "PDF",
     "page": "Página {i} de {n}",
     "notePh": "Añade un nombre o ambiente (opcional)",
@@ -833,7 +838,7 @@ figcaption a{color:var(--mute)}
     ind.textContent=(i+1)+"/"+all;
     ind.title=t("page").replace("{i}",i+1).replace("{n}",pages.length)+(bk&&bk.total?" · "+t("bookOf").replace("{n}",bk.total):"");
     var swap=$("swapBtn"); swap.disabled=!ready||!!pg.own||!!pg.swapping; swap.classList.toggle("searching",!!(pg&&pg.swapping));
-    $("pageBtn").disabled=!ready; $("pdfBtn").disabled=busy||!hasStory();
+    $("pageBtn").disabled=!ready; $("readBtn").disabled=!ready&&!reading; $("pdfBtn").disabled=busy||!hasStory();
     prepareCard(); prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
   }
   function goTo(i,smooth){
@@ -849,6 +854,67 @@ figcaption a{color:var(--mute)}
   }
   $("swapBtn").onclick=function(){ var pg=pages[index()]; if(pg) anotherPhoto(pg); };
   $("pageBtn").onclick=function(){ var pg=pages[index()]; if(pg) sharePage(pg); };
+  /* ---------- Read aloud: the browser's own voice, page after page ---------- */
+  var synth=window.speechSynthesis, reading=null, followTimer=0;
+  function readState(){
+    var b=$("readBtn"), on=!!reading;
+    say(b.querySelector("span"),on?"stopShort":"readShort");
+    b.dataset.aria=on?"stopLabel":"readLabel"; b.setAttribute("aria-label",t(b.dataset.aria)); b.title=t(b.dataset.aria);
+    b.setAttribute("aria-pressed",String(on));
+  }
+  function stopReading(){
+    if(!reading) return;
+    reading=null; synth.cancel(); readState();
+  }
+  /* Short pieces, because some browsers go silent part way through a long one */
+  function pieces(text){
+    var out=[];
+    String(text).split(/\n+/).forEach(function(par){
+      (par.match(/[^.!?…]+[.!?…]*["”’»)]*\s*/g)||[]).forEach(function(x){
+        x=x.trim();
+        while(x.length>220){ var cut=x.lastIndexOf(" ",220); if(cut<80) cut=220; out.push(x.slice(0,cut)); x=x.slice(cut).trim(); }
+        if(x) out.push(x);
+      });
+    });
+    return out;
+  }
+  function voiceFor(tag){
+    var all=synth.getVoices(), norm=function(v){ return v.lang.replace("_","-"); };
+    return all.filter(function(v){ return norm(v)===tag; })[0]||all.filter(function(v){ return norm(v).indexOf(tag.slice(0,2))===0; })[0]||null;
+  }
+  function readPage(i){
+    var pg=pages[i], d=pg&&words(pg);
+    if(!d){ stopReading(); return; }
+    var job=reading={page:i}, list=pieces((d.title?d.title+".\n":"")+d.text), tag=lang==="es"?"es-ES":"en-GB";
+    synth.cancel(); readState();
+    (function next(n){
+      if(reading!==job) return;
+      if(n>=list.length){
+        if(i<pages.length-1){ goTo(i+1,true); readPage(i+1); } else stopReading();
+        return;
+      }
+      var u=new SpeechSynthesisUtterance(list[n]); u.lang=tag; u.rate=0.95;
+      var v=voiceFor(tag); if(v) u.voice=v;
+      u.onend=function(){ next(n+1); };
+      u.onerror=function(e){
+        if(reading!==job) return;
+        stopReading(); if(e.error!=="interrupted"&&e.error!=="canceled") notice("noVoice");
+      };
+      job.utterance=u; /* kept, so the browser does not drop it before it ends */
+      synth.speak(u);
+    })(0);
+  }
+  if(synth&&window.SpeechSynthesisUtterance){
+    $("readBtn").onclick=function(){ if(reading) stopReading(); else readPage(index()); };
+    /* If the reader turns the page themselves, the voice follows */
+    book.addEventListener("scroll",function(){
+      clearTimeout(followTimer);
+      followTimer=setTimeout(function(){ if(reading&&index()!==reading.page) readPage(index()); },600);
+    },{passive:true});
+    window.addEventListener("pagehide",stopReading);
+    synth.getVoices();
+  }else $("readBtn").hidden=true;
+
   var tick=0;
   book.addEventListener("scroll",function(){ cancelAnimationFrame(tick); tick=requestAnimationFrame(function(){ updateNav(); }); },{passive:true});
   prevB.onclick=function(){ goTo(index()-1,true); };
@@ -987,6 +1053,7 @@ figcaption a{color:var(--mute)}
     chatHistory=[]; setChoices(d.choices,l); failed="";
   }
   function begin(){
+    stopReading();
     var id=++runId; used={}; bk=null;
     var seed=nextSeed();
     bookWrap.hidden=true; setBusy(true); hush(working);
@@ -1023,6 +1090,7 @@ figcaption a{color:var(--mute)}
   function startBook(){
     var next=boxPlot();
     if(!next){ say($("plotNote"),"plotEmpty"); return; }
+    stopReading();
     var id=++runId, l=lang; used={}; bk=next;
     hush($("plotNote")); setOpen(false); bookWrap.hidden=true; setBusy(true); hush(working);
     say(status,"writing",true);
@@ -1113,6 +1181,7 @@ figcaption a{color:var(--mute)}
     resize(file).then(openFromPhoto).catch(reject);
   }
   function openFromPhoto(photo){
+    stopReading();
     var id=++runId; used={};
     cur={seed:"",photo:photo,makePlot:!plotTyped}; bk=plotTyped?boxPlot():null;
     if(!plotTyped) $("plot").value=""; chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
@@ -1439,12 +1508,12 @@ figcaption a{color:var(--mute)}
     $("shareBtn").title=t("shareLabel");
     document.querySelectorAll("[data-help]").forEach(function(x){ x.hidden=x.dataset.help!==lang; });
     document.querySelectorAll(".flag").forEach(function(x){ x.setAttribute("aria-pressed",String(x.dataset.lang===lang)); });
-    renderTopics();
+    renderTopics(); readState();
     if(pages.length){ pages.forEach(render); renderTabs(); renderPills(); updateNav(); }
   }
   document.querySelectorAll(".flag").forEach(function(b){
     b.onclick=function(){
-      lang=b.dataset.lang; failed="";
+      stopReading(); lang=b.dataset.lang; failed="";
       try{ localStorage.setItem("fable.lang",lang); }catch(e){}
       applyLang(); translatePages();
     };
