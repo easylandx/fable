@@ -172,6 +172,16 @@ figcaption a{color:var(--mute)}
 .pdfbox .help-head .btn{width:auto}
 #printBook{display:none}
 @page{margin:16mm}
+#keyDlg{width:calc(100% - 32px);max-width:420px;max-height:85vh;max-height:85dvh;overflow-y:auto;padding:24px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-family:var(--ui)}
+#keyDlg::backdrop{background:rgba(0,0,0,.55)}
+#keyDlg h3{margin:0 0 8px}#keyDlg p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--mute)}
+#keyDlg label{display:block;margin-bottom:12px;font-size:14px}#keyDlg a,#keyDlg label a{color:var(--accent)}
+#keyDlg input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#keyDlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#keyHelp{margin:0 0 14px}#keyHelp h4{margin:14px 0 4px;font-size:14px}#keyHelp ol{margin:0;padding-left:20px;font-size:13px;line-height:1.6}#keyHelp a{color:var(--accent)}
+#keyHelpBtn,#keyAboutBtn{margin:0 6px 12px 0}
+#keyAbout{margin:0 0 14px}#keyAbout ul{margin:0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--mute)}#keyAbout li{margin-bottom:6px}#keyAbout b{color:var(--ink)}
+#keyOpen{background:none;border:0;padding:8px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 @media print{
   body.has-print{padding:0;background:#fff}
   body.has-print>*{display:none!important}
@@ -275,10 +285,24 @@ figcaption a{color:var(--mute)}
     </div>
 
   </main>
-  <footer><span data-k="madeBy">Created by</span> <a href="https://easylandx.github.io">EasyLandX</a></footer>
+  <footer><span data-k="madeBy">Created by</span> <a href="https://easylandx.github.io">EasyLandX</a> · <button id="keyOpen" type="button">Mi llave de IA</button></footer>
 </div>
 
 <div id="toast" role="status"></div>
+
+<dialog id="keyDlg" aria-labelledby="keyTitle">
+  <h3 id="keyTitle"></h3>
+  <p id="keyWhy"></p>
+  <button class="btn ghost" type="button" id="keyAboutBtn" aria-expanded="false" aria-controls="keyAbout"></button>
+  <button class="btn ghost" type="button" id="keyHelpBtn" aria-expanded="false" aria-controls="keyHelp"></button>
+  <div id="keyAbout" hidden></div>
+  <div id="keyHelp" hidden></div>
+  <label>Groq · <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="keyGet"></a><input type="password" data-p="X-Groq-Key" autocomplete="off" spellcheck="false" aria-label="Groq"></label>
+  <label>Mistral · <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener" class="keyGet"></a><input type="password" data-p="X-Mistral-Key" autocomplete="off" spellcheck="false" aria-label="Mistral"></label>
+  <label>OpenRouter · <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" class="keyGet"></a><input type="password" data-p="X-OpenRouter-Key" autocomplete="off" spellcheck="false" aria-label="OpenRouter"></label>
+  <p id="keyNote"></p>
+  <div class="row"><button class="btn" type="button" id="keySave"></button><button class="btn ghost" type="button" id="keyCancel"></button><button class="btn ghost" type="button" id="keyDel"></button></div>
+</dialog>
 
 <dialog class="card help pdfbox" id="pdf" aria-labelledby="pdfTitle">
   <div class="help-head">
@@ -319,8 +343,15 @@ figcaption a{color:var(--mute)}
   <h3>How it works</h3>
   <p><b>Subjects</b> come from 288 ideas in 12 topics, picked at random, with fresh ones first.</p>
   <p><b>Photos</b> come from Wikimedia Commons, with credit under each one.</p>
-  <p><b>Words</b> are written by AI: Llama models running on Cloudflare Workers AI. If that is unavailable, a backup AI service may write the page. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
-  <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI reads them to shape the story.</p>
+  <p><b>Words</b> are written by AI: Llama 3.1 (Meta) on Cloudflare Workers AI writes each page in English, and Meta’s M2M100 translates it into Spanish. If Cloudflare is unavailable, backup AI services take over in this order: Groq, Mistral and OpenRouter. They can write Spanish directly. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
+  <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI (Google’s Gemma 4) reads them to shape the story.</p>
+  <p><b>Service:</b> all the AI work is done by Fable’s own Cloudflare Worker, which only answers requests from Fable’s page.</p>
+  <h3>Limits</h3>
+  <p><b>Free pages.</b> Each visitor gets 10 free story pages a day, counted by internet connection, so people on the same wifi share them. Plots, translations and new ideas have their own free limit of 40 a day. After that, Fable asks for your own key from Groq, Mistral or OpenRouter and uses it only from then on.</p>
+  <p><b>Daily allowance.</b> Fable uses the free plan of Cloudflare Workers AI, which has a daily allowance. When it runs out, the backups (Groq, Mistral, OpenRouter) write the page instead, and they have free-plan limits of their own. If none of them can answer, Fable cannot write more until the allowance returns, usually the next day.</p>
+  <p><b>Small models.</b> The writer is a small, free model. It can repeat itself, contradict an earlier detail or lose track of a long story, and the Spanish translation may sound less natural than writing made in Spanish. Different services write with slightly different styles.</p>
+  <p><b>Size.</b> A plot can have up to 600 characters and a message up to 500. A book is 6 pages, 10 pages or open-ended. Photos are shrunk to 768 pixels before they are sent, so small details may be missed or misread.</p>
+  <p><b>Pictures.</b> Photos are searched on Wikimedia Commons by keywords, so a photo may not match the page exactly. If nothing is found, the page has no picture.</p>
   <p><b>Memory:</b> this browser remembers your language, topic and the photos you have seen. Each story lasts until you reload or start another.</p>
   </div>
   <div data-help="es" lang="es" hidden>
@@ -344,8 +375,15 @@ figcaption a{color:var(--mute)}
   <h3>Cómo funciona</h3>
   <p><b>Los temas</b> salen de 288 ideas en 12 categorías, al azar y primero las nuevas.</p>
   <p><b>Las fotos</b> vienen de Wikimedia Commons, con su autor debajo. Las búsquedas se hacen en inglés para encontrar más.</p>
-  <p><b>Los textos</b> los escribe una IA (modelos Llama) en Cloudflare Workers AI. Si no está disponible, otro servicio de IA puede escribir la página. Trabaja con la parte más reciente de la historia, así que recuérdale los detalles anteriores cuando importen.</p>
-  <p><b>Tus fotos</b> se envían al servicio de Fable en Cloudflare, donde una IA las lee para dar forma a la historia.</p>
+  <p><b>Los textos</b> los escribe una IA: Llama 3.1 (Meta) en Cloudflare Workers AI escribe cada página en inglés y M2M100 (Meta) la traduce al español. Si Cloudflare no está disponible, toman el relevo otros servicios de IA, en este orden: Groq, Mistral y OpenRouter. Estos pueden escribir directamente en español. Trabaja con la parte más reciente de la historia, así que recuérdale los detalles anteriores cuando importen.</p>
+  <p><b>Tus fotos</b> se envían al servicio de Fable en Cloudflare, donde una IA de visión (Gemma 4, de Google) las lee para dar forma a la historia.</p>
+  <p><b>El servicio:</b> todo el trabajo de IA lo hace el Worker de Cloudflare de Fable, que solo responde a las peticiones de la página de Fable.</p>
+  <h3>Límites</h3>
+  <p><b>Páginas gratis.</b> Cada visitante tiene 10 páginas de historia gratis al día, contadas por conexión a internet, así que quienes comparten wifi comparten el cupo. Las tramas, traducciones e ideas nuevas tienen su propio límite gratis de 40 al día. Después, Fable te pide tu propia llave de Groq, Mistral u OpenRouter y la usa solo a partir de ese momento.</p>
+  <p><b>Cupo diario.</b> Fable usa el plan gratuito de Cloudflare Workers AI, que tiene un cupo diario. Cuando se agota, escriben la página los servicios de respaldo (Groq, Mistral y OpenRouter), que tienen sus propios límites gratuitos. Si ninguno puede responder, Fable no puede escribir más hasta que el cupo se renueve, normalmente al día siguiente.</p>
+  <p><b>Modelos pequeños.</b> El narrador es un modelo pequeño y gratuito. Puede repetirse, contradecir un detalle anterior o perder el hilo en una historia larga, y la traducción al español puede sonar menos natural que un texto escrito directamente en español. Cada servicio escribe con un estilo algo distinto.</p>
+  <p><b>Tamaño.</b> La trama admite hasta 600 caracteres y un mensaje hasta 500. Un libro tiene 6 páginas, 10 páginas o es sin final fijo. Las fotos se reducen a 768 píxeles antes de enviarlas, así que algunos detalles pequeños pueden pasarse por alto o leerse mal.</p>
+  <p><b>Imágenes.</b> Las fotos se buscan en Wikimedia Commons por palabras clave, así que una foto puede no encajar del todo con la página. Si no se encuentra ninguna, la página queda sin imagen.</p>
   <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
   </div>
 </dialog>
@@ -583,10 +621,64 @@ figcaption a{color:var(--mute)}
   var plotTyped=false; /* true while the Plot box holds the reader's own words */
   $("plot").addEventListener("input",function(){ plotTyped=!!this.value.trim(); });
   function boxPlot(){ var p=$("plot").value.trim(); return p?{plot:p,total:+$("length").value}:null; }
+  /* ---------- The reader's own AI keys, used once the free pages run out ---------- */
+  var KEYS="fable.userkeys", asking=null;
+  var KT={en:{title:"Your AI key",need_key:"You have used today’s free pages. Add a key from one or more of these services to go on.",bad_key:"Your key did not answer. It may be wrong or out of its limit. Check it or add another.",photo_key:"Reading photos needs a Mistral or OpenRouter key.",own:"Fable uses your keys only after the free pages, in this order.",note:"Keys are saved in this browser (other apps on easylandx.github.io could read them). They pass through Fable’s server, which does not store them. Your story and photos go to the service you choose.",get:"get a key",save:"Save",cancel:"Cancel",del:"Delete my keys"},
+    es:{title:"Tu llave de IA",need_key:"Has usado las páginas gratis de hoy. Añade una llave de uno o varios de estos servicios para seguir.",bad_key:"Tu llave no ha respondido. Puede ser incorrecta o haber llegado a su límite. Revísala o añade otra.",photo_key:"Para leer fotos hace falta una llave de Mistral u OpenRouter.",own:"Fable usa tus llaves solo cuando se acaban las páginas gratis, en este orden.",note:"Las llaves se guardan en este navegador (otras apps de easylandx.github.io podrían leerlas). Pasan por el servidor de Fable, que no las almacena. Tu historia y tus fotos llegan al servicio que elijas.",get:"conseguir llave",save:"Guardar",cancel:"Cancelar",del:"Borrar mis llaves"}};
+  var G="https://console.groq.com/keys", M="https://console.mistral.ai/api-keys", O="https://openrouter.ai/keys";
+  function lk(u){ return '<a href="'+u+'" target="_blank" rel="noopener">'+u.slice(8)+'</a>'; }
+  var HELP={
+    en:{btn:"? How do I get a key",hide:"Hide help",list:[
+      ["Groq · free, no card (text only)",["Open "+lk(G)+" and sign in with Google, GitHub or email.","Press “Create API Key” and give it a name, such as Fable.","Copy the key at once and paste it in the Groq box."]],
+      ["OpenRouter · free, no card (also reads photos)",["Open "+lk(O)+" and create an account.","Press “Create Key” and give it a name.","Copy the key and paste it in the OpenRouter box. Free use is limited to about 50 requests a day, and a page can take more than one."]],
+      ["Mistral · free “Experiment” plan, phone number needed (also reads photos)",["Open "+lk(M)+" and create an account.","Choose the free “Experiment” plan and verify your phone number. No card is needed, but Mistral may use your requests to train its models. If you prefer, choose the paid “Scale” plan instead.","Without an active plan the key gives an error. Then go to API keys, press “Create new key”, copy it and paste it in the Mistral box."]]],
+      end:"One key is enough; start with Groq or OpenRouter. A key is like a password: do not share it."},
+    es:{btn:"? Cómo consigo una llave",hide:"Ocultar ayuda",list:[
+      ["Groq · gratis, sin tarjeta (solo texto)",["Entra en "+lk(G)+" e inicia sesión con Google, GitHub o tu correo.","Pulsa «Create API Key» y ponle un nombre, por ejemplo Fable.","Copia la llave en ese momento y pégala en la casilla de Groq."]],
+      ["OpenRouter · gratis, sin tarjeta (también lee fotos)",["Entra en "+lk(O)+" y crea una cuenta.","Pulsa «Create Key» y ponle un nombre.","Copia la llave y pégala en la casilla de OpenRouter. El uso gratis se limita a unas 50 peticiones al día, y una página puede gastar más de una."]],
+      ["Mistral · plan gratis «Experiment», pide teléfono (también lee fotos)",["Entra en "+lk(M)+" y crea una cuenta.","Elige el plan gratuito «Experiment» y verifica tu número de teléfono. No hace falta tarjeta, pero Mistral puede usar tus peticiones para entrenar sus modelos. Si prefieres, elige el plan de pago «Scale».","Sin un plan activo la llave da error. Luego ve a API keys, pulsa «Create new key», cópiala y pégala en la casilla de Mistral."]]],
+      end:"Con una llave basta; empieza por Groq u OpenRouter. Una llave es como una contraseña: no la compartas."}};
+  function showHelp(open){
+    var x=HELP[lang], box=$("keyHelp"), b=$("keyHelpBtn");
+    box.innerHTML=x.list.map(function(s){ return "<h4>"+s[0]+"</h4><ol><li>"+s[1].join("</li><li>")+"</li></ol>"; }).join("")+"<p>"+x.end+"</p>";
+    box.hidden=!open; b.textContent=open?x.hide:x.btn; b.setAttribute("aria-expanded",String(open));
+  }
+  function userKeys(){ try{ return JSON.parse(localStorage.getItem(KEYS))||memKeys; }catch(e){ return memKeys; } }
+  var memKeys={};
+  function storeKeys(v){ memKeys=v; try{ localStorage.setItem(KEYS,JSON.stringify(v)); }catch(e){} }
+  function askKey(why){
+    if(asking) return asking;
+    var d=$("keyDlg"), x=KT[lang], inputs=d.querySelectorAll("input"), saved=userKeys();
+    $("keyTitle").textContent=x.title; $("keyWhy").textContent=x[why]||x.need_key; $("keyNote").textContent=x.note;
+    $("keySave").textContent=x.save; $("keyCancel").textContent=x.cancel; $("keyDel").textContent=x.del;
+    d.querySelectorAll(".keyGet").forEach(function(a){ a.textContent=x.get; });
+    inputs.forEach(function(i){ i.value=saved[i.dataset.p]||""; });
+    showHelp(false); $("keyHelpBtn").onclick=function(){ showHelp($("keyHelp").hidden); };
+    asking=new Promise(function(done){
+      var ok=false;
+      $("keySave").onclick=function(){
+        var v={}; inputs.forEach(function(i){ var k=i.value.replace(/[^\x21-\x7e]/g,""); if(k) v[i.dataset.p]=k; });
+        storeKeys(v); ok=Object.keys(v).length>0; d.close();
+      };
+      $("keyCancel").onclick=function(){ d.close(); };
+      $("keyDel").onclick=function(){ storeKeys({}); inputs.forEach(function(i){ i.value=""; }); };
+      d.onclose=function(){ asking=null; done(ok); };
+      d.showModal();
+    });
+    return asking;
+  }
+  $("keyOpen").onclick=function(){ askKey("own"); };
   function post(payload){
     if(!payload.lang) payload.lang=lang;
-    return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
-      .then(function(r){ if(!r.ok) throw new Error("status "+r.status); return r.json(); });
+    var headers={"Content-Type":"application/json"}, mine=userKeys();
+    Object.keys(mine).forEach(function(h){ headers[h]=mine[h]; });
+    return fetch(WORKER,{method:"POST",headers:headers,body:JSON.stringify(payload)}).then(function(r){
+      if(r.status===402) return r.json().then(function(j){
+        return askKey(j.error).then(function(ok){ if(ok) return post(payload); throw new Error("status 402"); });
+      });
+      if(!r.ok) throw new Error("status "+r.status);
+      return r.json();
+    });
   }
   /* A page holds its words in each language it has been shown in */
   function words(pg){ return pg.data[lang]||pg.data.en||pg.data.es; }
