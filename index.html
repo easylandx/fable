@@ -1421,43 +1421,61 @@ figcaption a{color:var(--mute)}
      Each A4 sheet is drawn on a canvas and stored in the PDF as a picture, so no library is needed */
   var PW=1240, PH=1754, PM=110, bookFile=null, bookTimer=0;
   function drawSheets(items,title,author){
-    var serif='Georgia,"Times New Roman",serif', sans="Helvetica,Arial,sans-serif";
-    var IN=PW-PM*2, FOOT=PH-170, sheets=[], c, x, y;
+    /* Mirrors the print layout used by the "PDF" button (see @media print): A4, 16mm margins,
+       one sheet per story page, photo max 95mm (80mm on the cover), 12.5pt serif text, centred credit and number */
+    var serif='Georgia,"Times New Roman",serif', ui="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+    var mm=PW/210, pt=150/72, M=Math.round(16*mm), IN=PW-M*2, BOTTOM=PH-M, sheets=[], c, x, y, pend;
     function sheet(){
       c=document.createElement("canvas"); c.width=PW; c.height=PH; x=c.getContext("2d");
-      x.fillStyle="#fff"; x.fillRect(0,0,PW,PH); x.textBaseline="top"; x.textAlign="center";
-      sheets.push(c); y=PM;
+      x.fillStyle="#fff"; x.fillRect(0,0,PW,PH); x.textBaseline="middle";
+      sheets.push(c); y=M; pend=0;
     }
-    function lines(text,font,color,lh,center){
-      x.font=font;
-      wrapText(x,text,IN).forEach(function(l){
-        if(y+lh>FOOT){ sheet(); }
-        x.font=font; x.fillStyle=color; x.textAlign=center?"center":"left";
-        x.fillText(l,center?PW/2:PM,y); y+=lh;
+    /* Vertical margins between blocks collapse, as they do in the print layout */
+    function gap(top){ y+=Math.max(pend,top); pend=0; }
+    function text(str,size,lh,font,color,align,top,bottom){
+      var f=font.replace("{s}",Math.round(size*pt)+"px"), h=Math.round(size*pt*lh), first=true;
+      var rows=[]; x.font=f;
+      String(str).split("\n").forEach(function(part){ rows=rows.concat(wrapText(x,part,IN)); });
+      gap(top);
+      rows.forEach(function(l){
+        if(y+h>BOTTOM){ sheet(); }
+        x.font=f; x.fillStyle=color; x.textAlign=align;
+        x.fillText(l,align==="center"?PW/2:M,y+h/2); y+=h;
       });
+      pend=bottom;
     }
     items.forEach(function(it,i){
       sheet();
+      var maxH=(i?95:80)*mm;
       if(!i){
-        ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(col,k){ x.fillStyle=col; x.fillRect(PM,y+k*22,IN,14); });
-        y+=100;
-        lines(title,"64px "+serif,"#1F1E1B",76,true);
-        if(author){ y+=8; lines(t("by").replace("{n}",author),"italic 30px "+serif,"#1F1E1B",44,true); }
-        x.fillStyle="#D4AF37"; x.fillRect(PW/2-70,y+16,140,5); y+=52;
+        for(var k=0;k<3;k++){
+          x.fillStyle=["#FF6B6B","#2EC4B6","#FFD166"][k];
+          x.beginPath(); (x.roundRect?x.roundRect(M,y,IN,2.5*mm,2*mm):x.rect(M,y,IN,2.5*mm)); x.fill();
+          y+=2.5*mm; if(k<2) y+=1.5*mm;
+        }
+        pend=1.5*mm;
+        text(title,24,1.15,"400 {s} "+serif,"#1F1E1B","center",5*mm,3*mm);
+        if(author) text(t("by").replace("{n}",author),12.5,1.7,"italic {s} "+serif,"#1F1E1B","center",0,3*mm);
       }
       var im=it.im;
       if(im){
-        var k=Math.min(IN/im.naturalWidth,(i?640:520)/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k;
-        x.drawImage(im,(PW-w)/2,y,w,h); y+=h+14;
-        lines(it.credit,"18px "+sans,"#666",26,true); y+=36;
+        /* natural size at 96dpi, scaled down to fit, like the print CSS */
+        var nw=im.naturalWidth*25.4/96*mm, nh=im.naturalHeight*25.4/96*mm;
+        var s=Math.min(1,IN/nw,maxH/nh), w=nw*s, h=nh*s;
+        var capRows=1+(it.credit.split("\n").length-1)+1;
+        if(y+Math.max(pend,i?0:4*mm)+h+2*mm+capRows*8*pt*1.5>BOTTOM && y>M+10) sheet();
+        gap(i?0:4*mm);
+        x.drawImage(im,(PW-w)/2,y,w,h); y+=h;
+        text(it.credit,8,1.5,"{s} "+ui,"#666","center",2*mm,(i?7:5)*mm);
       }
-      lines(it.text,"31px "+serif,"#1F1E1B",51,false);
-      if(i===items.length-1){ y+=30; lines(t(ended()?"endMark":"toBe"),"italic 30px "+serif,"#1F1E1B",44,true); }
-    });
-    sheets.forEach(function(cv,i){
-      var g=cv.getContext("2d"); g.textAlign="center"; g.textBaseline="top"; g.fillStyle="#777"; g.font="22px "+sans;
-      g.fillText(String(i+1),PW/2,PH-130);
-      if(i===sheets.length-1) g.fillText("Fable · easylandx.github.io/fable",PW/2,PH-90);
+      var body=i?12.5:12, lh=i?1.7:1.6;
+      String(it.text).split(/\n+/).forEach(function(p){
+        p=p.trim(); if(!p) return;
+        text(p,body,lh,"{s} "+serif,"#1F1E1B","left",0,26);
+      });
+      if(i===items.length-1) text(t(ended()?"endMark":"toBe"),12.5,1.7,"italic {s} "+serif,"#1F1E1B","center",8*mm,26);
+      text(String(i+1),9,1.5,"{s} "+ui,"#777","center",8*mm,0);
+      if(i===items.length-1) text("Fable · easylandx.github.io/fable",9,1.5,"{s} "+ui,"#777","center",6*mm,0);
     });
     return sheets;
   }
