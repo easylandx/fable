@@ -264,7 +264,7 @@ figcaption a{color:var(--mute)}
 
   <section class="card next" id="plotCard">
     <label for="plot" data-k="plotLabel">Plot</label>
-    <textarea id="plot" rows="3" maxlength="600" data-ph="plotPh" placeholder="Who, where, what they want and what stands in the way…"></textarea>
+    <textarea id="plot" rows="5" maxlength="1200" data-ph="plotPh" placeholder="Who, where, what they want and what stands in the way…"></textarea>
     <div class="plotrow">
       <button class="btn ghost" id="plotIdea" type="button" data-k="plotIdea">Surprise me with a plot</button>
       <select id="length" data-aria="lengthLabel" aria-label="Book length">
@@ -405,7 +405,7 @@ figcaption a{color:var(--mute)}
 
   <h3>Extra: a personalised book with your own pictures</h3>
   <ol>
-    <li><b>Ask Gemini for a synopsis.</b> Tell it the story you want and who is in it. For example: “Write a short synopsis, under 600 characters, about… The characters are…”.</li>
+    <li><b>Ask Gemini for a synopsis.</b> Tell it the story you want and who is in it. For example: “Write a short synopsis, under 1,200 characters, about… The characters are…”.</li>
     <li><b>Create the book.</b> Paste the synopsis into the plot box under “Topics, plot and next steps”, choose “Short book · 6 pages” and tap “Start the book”. Tap “Next” until all 6 pages are written.</li>
     <li><b>Ask Gemini for the pictures.</b> Request 6 separate images, one for each page. Paste in each page’s text and ask for the same characters and drawing style in all of them.</li>
     <li><b>Put them in the book.</b> On each page, tap “Mine” and choose its picture. It replaces the Wikimedia Commons photo and the words stay the same.</li>
@@ -422,7 +422,7 @@ figcaption a{color:var(--mute)}
   <p><b>Free pages.</b> Each visitor gets 10 free story pages a day, counted by internet connection, so people on the same wifi share them. Plots, translations and new ideas have their own free limit of 40 a day. After that, Fable asks for your own key from Groq, Mistral or OpenRouter and uses it only from then on.</p>
   <p><b>Daily allowance.</b> Fable uses the free plan of Cloudflare Workers AI, which has a daily allowance. When it runs out, the backups (Groq, Mistral, OpenRouter) write the page instead, and they have free-plan limits of their own. If none of them can answer, Fable cannot write more until the allowance returns, usually the next day.</p>
   <p><b>Small models.</b> The writer is a small, free model. It can repeat itself, contradict an earlier detail or lose track of a long story, and the Spanish translation may sound less natural than writing made in Spanish. Different services write with slightly different styles.</p>
-  <p><b>Size.</b> A plot can have up to 600 characters and a message up to 500. A book is 6 pages, 10 pages or open-ended. Photos are shrunk to 768 pixels before they are sent, so small details may be missed or misread.</p>
+  <p><b>Size.</b> A plot can have up to 1,200 characters and a message up to 500. A book is 6 pages, 10 pages or open-ended. Photos are shrunk to 768 pixels before they are sent, so small details may be missed or misread.</p>
   <p><b>Pictures.</b> Photos are searched on Wikimedia Commons by keywords, so a photo may not match the page exactly. If nothing is found, the page has no picture.</p>
   <p><b>Memory:</b> this browser remembers your language, topic and the photos you have seen. Each story lasts until you reload or start another.</p>
   </div>
@@ -446,7 +446,7 @@ figcaption a{color:var(--mute)}
 
   <h3>Extra: un libro personalizado con tus imágenes</h3>
   <ol>
-    <li><b>Pide una sinopsis a Gemini.</b> Cuéntale qué historia quieres y quiénes son los personajes. Por ejemplo: «Escribe una sinopsis breve, de menos de 600 caracteres, sobre… Los personajes son…».</li>
+    <li><b>Pide una sinopsis a Gemini.</b> Cuéntale qué historia quieres y quiénes son los personajes. Por ejemplo: «Escribe una sinopsis breve, de menos de 1200 caracteres, sobre… Los personajes son…».</li>
     <li><b>Crea el libro.</b> Pega la sinopsis en el cuadro de la trama, en «Temas, trama y siguientes pasos», elige «Libro corto · 6 páginas» y toca «Empezar el libro». Pulsa «Sigue» hasta que estén escritas las 6 páginas.</li>
     <li><b>Pide las imágenes a Gemini.</b> Encarga 6 imágenes individuales, una por página. Pega el texto de cada página y pide que los personajes y el estilo de dibujo sean iguales en todas.</li>
     <li><b>Ponlas en el libro.</b> En cada página, toca «Mía» y elige su imagen. Sustituye a la foto de Wikimedia Commons y el texto no cambia.</li>
@@ -463,7 +463,7 @@ figcaption a{color:var(--mute)}
   <p><b>Páginas gratis.</b> Cada visitante tiene 10 páginas de historia gratis al día, contadas por conexión a internet, así que quienes comparten wifi comparten el cupo. Las tramas, traducciones e ideas nuevas tienen su propio límite gratis de 40 al día. Después, Fable te pide tu propia llave de Groq, Mistral u OpenRouter y la usa solo a partir de ese momento.</p>
   <p><b>Cupo diario.</b> Fable usa el plan gratuito de Cloudflare Workers AI, que tiene un cupo diario. Cuando se agota, escriben la página los servicios de respaldo (Groq, Mistral y OpenRouter), que tienen sus propios límites gratuitos. Si ninguno puede responder, Fable no puede escribir más hasta que el cupo se renueve, normalmente al día siguiente.</p>
   <p><b>Modelos pequeños.</b> El narrador es un modelo pequeño y gratuito. Puede repetirse, contradecir un detalle anterior o perder el hilo en una historia larga, y la traducción al español puede sonar menos natural que un texto escrito directamente en español. Cada servicio escribe con un estilo algo distinto.</p>
-  <p><b>Tamaño.</b> La trama admite hasta 600 caracteres y un mensaje hasta 500. Un libro tiene 6 páginas, 10 páginas o es sin final fijo. Las fotos se reducen a 768 píxeles antes de enviarlas, así que algunos detalles pequeños pueden pasarse por alto o leerse mal.</p>
+  <p><b>Tamaño.</b> La trama admite hasta 1200 caracteres y un mensaje hasta 500. Un libro tiene 6 páginas, 10 páginas o es sin final fijo. Las fotos se reducen a 768 píxeles antes de enviarlas, así que algunos detalles pequeños pueden pasarse por alto o leerse mal.</p>
   <p><b>Imágenes.</b> Las fotos se buscan en Wikimedia Commons por palabras clave, así que una foto puede no encajar del todo con la página. Si no se encuentra ninguna, la página queda sin imagen.</p>
   <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
   </div>
