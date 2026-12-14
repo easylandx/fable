@@ -1,8 +1,8 @@
 {
-  "id": "./",
+  "id": "/fable/",
   "name": "Fable",
   "short_name": "Fable",
-  "description": "Fable opens a story from a real photograph and keeps writing it page by page as you choose where it goes.",
+  "description": "Fable opens a story from a photograph and keeps writing it page by page as you choose where it goes.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
