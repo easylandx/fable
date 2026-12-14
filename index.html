@@ -83,8 +83,7 @@ header .btn#photoBtn:hover:not(:disabled),header .btn#new:hover:not(:disabled){f
 .page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 1px}
 .page article{overflow:hidden}
 figure{margin:0;border-bottom:1px solid var(--line);background:var(--bg)}
-figure img{display:block;width:100%;max-height:300px;object-fit:cover}
-figure.art img{max-height:420px}
+figure img{display:block;width:100%;height:auto;max-height:min(72vh,620px);object-fit:contain;margin:0 auto}
 figcaption{padding:8px 16px;font-size:12px;color:var(--mute)}
 figcaption a{color:var(--mute)}
 .story{padding:26px 22px 32px}
@@ -1501,8 +1500,9 @@ figcaption a{color:var(--mute)}
     x.fillStyle="#77746C"; x.font="24px "+sans;
     x.fillText(t("page").replace("{i}",pages.indexOf(pg)+1).replace("{n}",pages.length),M,y+4); y+=50;
     if(im){
-      var sc=Math.max(IN/im.naturalWidth,ph/im.naturalHeight), sw=IN/sc, sh=ph/sc;
-      x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,M,y,IN,ph); y+=ph+12;
+      var sc=Math.min(IN/im.naturalWidth,ph/im.naturalHeight), dw=Math.round(im.naturalWidth*sc), dh=Math.round(im.naturalHeight*sc);
+      x.fillStyle="#F3EBD8"; x.fillRect(M,y,IN,ph);
+      x.drawImage(im,M+(IN-dw)/2,y+(ph-dh)/2,dw,dh); y+=ph+12;
       x.font="22px "+sans; credit.forEach(function(l){ x.fillText(l,M,y); y+=30; }); y+=38;
     }
     x.fillStyle="#1F1E1B"; x.font=size+"px "+serif;
