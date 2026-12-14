@@ -120,7 +120,8 @@ figcaption a{color:var(--mute)}
 .drop-btn:hover{border-color:var(--accent)}
 .drop-btn i{font-style:normal;color:var(--accent);transition:transform .2s}
 .drop-btn[aria-expanded="true"] i{transform:rotate(180deg)}
-.wrap.closed .topics,.wrap.closed #nextCard,.wrap.closed #plotCard{display:none}
+.wrap.closed .topics,.wrap.closed #nextCard,.wrap.closed #plotCard,.wrap.closed #panelClose{display:none}
+#panelClose{display:block;margin:0 auto 14px}
 #plotCard label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
 #plot{display:block;width:100%;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;outline:none}
 #plot:focus{border-color:var(--accent)}
@@ -156,6 +157,9 @@ figcaption a{color:var(--mute)}
 .nav .btn.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:40px;height:38px;padding:0 4px;font-size:10px;line-height:11px}
 .nav .act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .act span{font-size:10px;color:inherit}
+#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}
+.nav .btn.act,.nav .btn.act:hover:not(:disabled){background:var(--c);border-color:var(--c);color:#fff}
+.nav .btn.act:hover:not(:disabled){filter:brightness(1.1)}
 .nav .act.searching svg{animation:p 1s infinite ease-in-out}
 #toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;text-align:center;z-index:5}
 #toast:empty{display:none}
@@ -243,6 +247,7 @@ figcaption a{color:var(--mute)}
       <div class="pills" id="pills"></div>
       <p class="ideas" id="ideas" aria-live="polite"></p>
     </section>
+    <button class="btn ghost" id="panelClose" type="button" data-k="panelClose">✕ Close</button>
     <div class="working" id="working" aria-live="polite"></div>
     <div class="nav">
       <button class="btn ghost" id="prev" data-k="prev">‹ Previous</button>
@@ -378,6 +383,7 @@ figcaption a{color:var(--mute)}
     "refreshing": "Refreshing…",
     "gathering": "Gathering new directions…",
     "brewing": "Fresh ideas are still brewing. Tap “Refresh ideas” once more.",
+    "panelClose": "✕ Close",
     "prev": "‹ Previous",
     "next": "Next ›",
     "photoShort": "Photo", "shareShort": "Share", "pdfShort": "PDF",
@@ -430,6 +436,7 @@ figcaption a{color:var(--mute)}
     "refreshing": "Buscando…",
     "gathering": "Buscando nuevos caminos…",
     "brewing": "Las ideas nuevas siguen en marcha. Toca «Otras ideas» otra vez.",
+    "panelClose": "✕ Cerrar",
     "prev": "‹ Anterior",
     "next": "Siguiente ›",
     "photoShort": "Foto", "shareShort": "Enviar", "pdfShort": "PDF",
@@ -1391,6 +1398,21 @@ figcaption a{color:var(--mute)}
     dropBtn.setAttribute("aria-expanded",String(o));
   }
   dropBtn.onclick=function(){ setOpen(dropBtn.getAttribute("aria-expanded")!=="true"); };
+  function isOpen(){ return dropBtn.getAttribute("aria-expanded")==="true"; }
+  $("panelClose").onclick=function(){
+    setOpen(false);
+    if(dropBtn.getBoundingClientRect().top<0) dropBtn.scrollIntoView({block:"start"});
+  };
+  /* A tap anywhere else closes the panel. It is checked before the tap's own action, and
+     a text selection that starts inside and ends outside does not count */
+  function inPanel(x){ return !!(x&&x.closest&&x.closest("#dropBtn,#topics,#plotCard,#nextCard,#panelClose")); }
+  var startedInside=false;
+  document.addEventListener("pointerdown",function(e){ startedInside=inPanel(e.target); },true);
+  document.addEventListener("click",function(e){
+    if(isOpen()&&!inPanel(e.target)&&!startedInside) setOpen(false);
+    startedInside=false;
+  },true);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&isOpen()&&!document.querySelector("dialog[open]")) setOpen(false); });
 
   var topicsEl=$("topics");
   function renderTopics(){
