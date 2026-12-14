@@ -1059,7 +1059,7 @@ figcaption a{color:var(--mute)}
     if(busy||!hasStory()||ended()) return;
     /* offer the plot development, the action and the character choice first */
     var order=[4,3,2,0,5,1];
-    var best=ideas().filter(function(x){return !taken[x.text];})
+    var best=anyIdeas().filter(function(x){return !taken[x.text];})
       .sort(function(a,b){return order.indexOf(a.slot)-order.indexOf(b.slot);})
       .slice(0,3).map(function(x){return x.text.slice(0,150);});
     var ask=lang==="es"
@@ -1075,7 +1075,10 @@ figcaption a{color:var(--mute)}
   });
 
   /* ---------- Choices: only what the Worker wrote for this story ---------- */
-  function ideas(){ return ideasBy[lang]||ideasBy.en||ideasBy.es||[]; }
+  /* Only choices already in the reader's language are shown; the others wait for their translation */
+  function ideas(){ return ideasBy[lang]||[]; }
+  /* Choices in any language: the source for translating, for the narrator and for "avoid these" */
+  function anyIdeas(){ return ideas().length?ideas():(ideasBy.en||ideasBy.es||[]); }
   function setChoices(list,l){
     ideasBy={}; ideasBy[l]=list.map(function(text,i){return {text:text,slot:i};}); deal();
   }
@@ -1117,9 +1120,12 @@ figcaption a{color:var(--mute)}
     if(busy||!hasStory()||failed===lang) return;
     var l=lang, id=runId;
     var waiting=pages.filter(function(p){return !p.data[l]&&words(p);});
-    var needIdeas=!ideasBy[l]&&ideas().length;
+    var source=ideasBy[l==="es"?"en":"es"]||ideasBy.en||ideasBy.es||[];
+    var needIdeas=!ideasBy[l]&&source.length;
     if(!waiting.length&&!needIdeas) return;
     setBusy(true); say(working,"translating",true);
+    var bad=false;
+    /* Pages and choices are translated independently: a failure in one no longer cancels the other */
     waiting.reduce(function(chain,p){
       return chain.then(function(){
         if(id!==runId) return;
@@ -1129,18 +1135,14 @@ figcaption a{color:var(--mute)}
           p.data[l]={title:r[0],note:r[1],text:r[2]}; render(p);
         });
       });
-    },Promise.resolve()).then(function(){
+    },Promise.resolve()).catch(function(){ bad=true; }).then(function(){
       if(id!==runId||!needIdeas) return;
-      var list=ideas();
-      return translate(list.map(function(x){return x.text;}),l).then(function(r){
-        if(id===runId) ideasBy[l]=list.map(function(x,i){return {text:r[i],slot:x.slot};});
-      });
-    }).then(function(){
-      if(id===runId) hush(working);
-    }).catch(function(){
-      if(id===runId){ failed=l; say(working,"transFail"); }
+      return translate(source.map(function(x){return x.text;}),l).then(function(r){
+        if(id===runId) ideasBy[l]=source.map(function(x,i){return {text:r[i],slot:x.slot};});
+      }).catch(function(){ bad=true; });
     }).then(function(){
       if(id!==runId) return;
+      if(bad){ failed=l; say(working,"transFail"); } else hush(working);
       renderPills(); setBusy(false);
     });
   }
@@ -1152,7 +1154,7 @@ figcaption a{color:var(--mute)}
     var ask="Reader request: keep the story exactly where it is and offer six fresh continuation choices, "+
       "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
       "one about a character, two scene moves, one more about a character. Keep your passage to one short sentence."+
-      (ideas().length?" Explore directions other than these: "+ideas().map(function(x){return x.text;}).join(" | "):"");
+      (anyIdeas().length?" Explore directions other than these: "+anyIdeas().map(function(x){return x.text;}).join(" | "):"");
     var rl=lang;
     setBusy(true); deal(); renderPills(); say(refreshB,"refreshing"); say(ideasEl,"gathering");
     post(plotted({mode:"chat",lang:rl,storyContext:context(),messages:history().concat([{role:"user",content:ask}]),refreshSeed:token()},pages.length+1)).then(function(d){
