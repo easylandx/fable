@@ -182,11 +182,13 @@ figcaption a{color:var(--mute)}
   .sheet p{margin:0 0 1em;font:12.5pt/1.7 var(--serif);orphans:3;widows:3}
   .sheet .num{margin-top:8mm;text-align:center;font:9pt var(--ui);color:#777}
   .sheet .fin{margin-top:8mm;text-align:center;font-style:italic}
-  .cover{text-align:center}
-  .cover .bars i{display:block;height:4mm;margin-bottom:2mm;border-radius:2mm}
-  .cover h1{margin:12mm 0 4mm;font:400 34pt/1.15 var(--serif)}
-  .cover .by{margin:0 0 10mm;font-style:italic;text-align:center}
-  .cover .brandline{margin-top:10mm;text-align:center;font:9pt var(--ui);color:#777}
+  .cover .bars i{display:block;height:2.5mm;margin-bottom:1.5mm;border-radius:2mm}
+  .cover h1{margin:5mm 0 3mm;text-align:center;font:400 24pt/1.15 var(--serif)}
+  .cover .by{margin:0 0 3mm;text-align:center;font-style:italic}
+  .cover figure{margin:4mm 0 5mm}
+  .cover figure img{max-height:80mm}
+  .cover p:not(.by):not(.fin){font-size:12pt;line-height:1.6}
+  .sheet .brandline{margin-top:6mm;text-align:center;font:9pt var(--ui);color:#777}
 }
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav .btn{padding:8px 7px;font-size:12.5px}}
@@ -1338,20 +1340,21 @@ figcaption a{color:var(--mute)}
     clearPrint();
     var box=el("div"); box.id="printBook";
     var title=words(pages[0]).title||t("yourStory");
-    var cover=el("section","sheet cover"), bars=el("div","bars");
-    ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(c){ var i=el("i"); i.style.background=c; bars.appendChild(i); });
-    cover.appendChild(bars); cover.appendChild(el("h1","",title));
-    if(author) cover.appendChild(el("p","by",t("by").replace("{n}",author)));
-    var first=printFigure(pages[0]); if(first) cover.appendChild(first);
-    cover.appendChild(el("p","brandline","Fable · easylandx.github.io/fable"));
-    box.appendChild(cover);
+    /* The first sheet opens the book: title, then page 1 with its photo and words together */
     pages.forEach(function(pg,i){
-      var s=el("section","sheet");
-      var f=i?printFigure(pg):null; if(f) s.appendChild(f); /* page 1's photo is on the cover */
-      paras(s,words(pg).text);
-      if(i===pages.length-1) s.appendChild(el("p","fin",t(ended()?"endMark":"toBe")));
-      s.appendChild(el("div","num",String(i+1)));
-      box.appendChild(s);
+      var sheet=el("section",i?"sheet":"sheet cover");
+      if(!i){
+        var bars=el("div","bars");
+        ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(c){ var b=el("i"); b.style.background=c; bars.appendChild(b); });
+        sheet.appendChild(bars); sheet.appendChild(el("h1","",title));
+        if(author) sheet.appendChild(el("p","by",t("by").replace("{n}",author)));
+      }
+      var f=printFigure(pg); if(f) sheet.appendChild(f);
+      paras(sheet,words(pg).text);
+      if(i===pages.length-1) sheet.appendChild(el("p","fin",t(ended()?"endMark":"toBe")));
+      sheet.appendChild(el("div","num",String(i+1)));
+      if(i===pages.length-1) sheet.appendChild(el("div","brandline","Fable · easylandx.github.io/fable"));
+      box.appendChild(sheet);
     });
     document.body.appendChild(box); document.body.classList.add("has-print"); document.title=title;
     return box;
