@@ -6,6 +6,31 @@
 <title>Fable</title>
 <meta name="description" content="Fable opens a story from a real photograph and keeps writing it page by page as you choose where it goes.">
 <meta name="theme-color" content="#F7F6F2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/x-icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://easylandx.github.io/fable/">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fable">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fable">
+<meta property="og:title" content="Fable: a story that starts from a photo">
+<meta property="og:description" content="Fable opens a story from a real photograph and keeps writing it page by page as you choose where it goes.">
+<meta property="og:url" content="https://easylandx.github.io/fable/">
+<meta property="og:image" content="https://easylandx.github.io/fable/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fable: an open book in coral and teal under a golden sun, beside the words Fable, a story that starts from a photo">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fable: a story that starts from a photo">
+<meta name="twitter:description" content="Fable opens a story from a real photograph and keeps writing it page by page as you choose where it goes.">
+<meta name="twitter:image" content="https://easylandx.github.io/fable/og.png">
 <style>
 :root{
   --bg:#F7F6F2; --card:#FFFFFF; --line:#E4E2DC; --ink:#1F1E1B; --mute:#77746C; --accent:#B8893A;
@@ -209,7 +234,7 @@ figcaption a{color:var(--mute)}
 
   <h3>How it works</h3>
   <p><b>Subjects</b> come from 288 ideas in 12 topics, picked at random, with fresh ones first.</p>
-  <p><b>Pictures</b> are drawn by AI (FLUX.1 schnell on Cloudflare Workers AI) in one soft ink-and-watercolour style. Your own photo and the opening photo stay as photos. If a drawing can’t be made, a close-match photo from Wikimedia Commons is used instead, with credit under it.</p>
+  <p><b>Photos</b> come from Wikimedia Commons, with credit under each one.</p>
   <p><b>Words</b> are written by AI: Llama models running on Cloudflare Workers AI. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
   <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI reads them to shape the story.</p>
   <p><b>Memory:</b> this browser remembers your language, topic and the photos you have seen. Each story lasts until you reload or start another.</p>
@@ -229,7 +254,7 @@ figcaption a{color:var(--mute)}
 
   <h3>Cómo funciona</h3>
   <p><b>Los temas</b> salen de 288 ideas en 12 categorías, al azar y primero las nuevas.</p>
-  <p><b>Las imágenes</b> las dibuja una IA (FLUX.1 schnell en Cloudflare Workers AI) con un mismo estilo de tinta y acuarela. Tu foto y la foto de apertura se quedan como fotos. Si no se puede dibujar, se usa la foto más parecida de Wikimedia Commons, con su autor debajo.</p>
+  <p><b>Las fotos</b> vienen de Wikimedia Commons, con su autor debajo. Las búsquedas se hacen en inglés para encontrar más.</p>
   <p><b>Los textos</b> los escribe una IA (modelos Llama) en Cloudflare Workers AI. Trabaja con la parte más reciente de la historia, así que recuérdale los detalles anteriores cuando importen.</p>
   <p><b>Tus fotos</b> se envían al servicio de Fable en Cloudflare, donde una IA las lee para dar forma a la historia.</p>
   <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
@@ -585,7 +610,7 @@ figcaption a{color:var(--mute)}
   }
   /* ---------- AI illustrations (FLUX.1 schnell through the Worker), photos as backup ---------- */
   var ART_STYLE="Soft ink and watercolour storybook illustration, gentle muted colours, warm natural light, hand-drawn linework, painterly paper texture. No text, no letters, no captions.";
-  var ART_DAILY=14, artOff=false, artFails=0; /* per-browser daily limit protects the free allowance */
+  var ART_DAILY=0, artOff=false, artFails=0; /* per-browser daily limit protects the free allowance */
   function today(){ return new Date().toISOString().slice(0,10); }
   function artLeft(){
     try{ var v=JSON.parse(localStorage.getItem("fable.art")); return v&&v.day===today()?Math.max(0,ART_DAILY-v.n):ART_DAILY; }
@@ -1063,6 +1088,11 @@ figcaption a{color:var(--mute)}
 
   begin();
 })();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
 </script>
 </body>
 </html>
