@@ -282,7 +282,7 @@ figcaption a{color:var(--mute)}
     <li><b>Find fresh ideas.</b> The tabs group the choices, and “Refresh ideas” brings new ones. Gold outlines mark choices written for your story.</li>
     <li><b>Pick a subject.</b> Tap a topic to start a new story from it, or “New story” for another one.</li>
     <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
-    <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. A photo you upload while the box is filled follows it too.</li>
+    <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. Upload a photo and Fable writes the plot from what it shows. If you typed your own, it follows that instead. Edit the plot, then tap “Rewrite opening” to change the start.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
     <li><b>Swap a picture.</b> Tap “Another photo” under a page to search again.</li>
     <li><b>Share a page.</b> “Share page” makes a picture of the page, with its photo and text, to send on WhatsApp.</li>
@@ -305,7 +305,7 @@ figcaption a{color:var(--mute)}
     <li><b>Busca ideas nuevas.</b> Las pestañas agrupan las opciones y «Otras ideas» trae más. El borde dorado señala las escritas para tu historia.</li>
     <li><b>Elige un tema.</b> Toca un tema para empezar otra historia, o «Nueva historia».</li>
     <li><b>Usa tu foto.</b> Toca «Tu foto» o arrastra una imagen a la página. Añade un nombre o ambiente y toca «Reescribir el comienzo».</li>
-    <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Una foto que subas con la casilla llena también la seguirá.</li>
+    <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Si subes una foto, Fable escribe la trama a partir de lo que muestra. Si has escrito la tuya, sigue esa. Edita la trama y toca «Reescribir el comienzo» para cambiar el principio.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
     <li><b>Cambia una imagen.</b> Toca «Otra foto» bajo una página para buscar de nuevo.</li>
     <li><b>Comparte una página.</b> «Compartir página» crea una imagen de la página, con su foto y su texto, para enviarla por WhatsApp.</li>
@@ -384,7 +384,7 @@ figcaption a{color:var(--mute)}
     "translating": "Translating your story…",
     "transFail": "Your translation is still brewing. Tap the flag once more.",
     "firstFail": "The first page needs a moment. Let’s give it another go.",
-    "photoFail": "Your photograph is ready. Let’s give the story another go.",
+    "photoFail": "Fable could not start a story from your photo this time. Let’s try again.",
     "again": "Try again",
     "turnFail": "The narrator is gathering their thoughts. Send your message once more.",
     "rewriteFail": "The narrator is gathering their thoughts. Tap “Rewrite opening” once more.",
@@ -435,7 +435,7 @@ figcaption a{color:var(--mute)}
     "translating": "Traduciendo tu historia…",
     "transFail": "La traducción sigue en marcha. Toca la bandera otra vez.",
     "firstFail": "La primera página necesita un momento. Vamos a intentarlo otra vez.",
-    "photoFail": "Tu fotografía está lista. Vamos a intentar la historia otra vez.",
+    "photoFail": "Fable no ha podido empezar una historia con tu foto esta vez. Vamos a intentarlo otra vez.",
     "again": "Reintentar",
     "turnFail": "El narrador está ordenando sus ideas. Envía tu mensaje otra vez.",
     "rewriteFail": "El narrador está ordenando sus ideas. Toca «Reescribir el comienzo» otra vez.",
@@ -545,6 +545,8 @@ figcaption a{color:var(--mute)}
     if(bk){ payload.plot=bk.plot; payload.pageNumber=page; payload.pageTotal=bk.total; }
     return payload;
   }
+  var plotTyped=false; /* true while the Plot box holds the reader's own words */
+  $("plot").addEventListener("input",function(){ plotTyped=!!this.value.trim(); });
   function boxPlot(){ var p=$("plot").value.trim(); return p?{plot:p,total:+$("length").value}:null; }
   function post(payload){
     if(!payload.lang) payload.lang=lang;
@@ -946,10 +948,18 @@ figcaption a{color:var(--mute)}
     var payload=plotted({mode:"story",lang:l,prompt:photo?(note||""):seed,startAngle:photo||hit?DEFAULT_ANGLE[l]:"",refreshSeed:token()},1);
     if(hit) payload.photoDescription=describe(hit);
     if(photo) payload.imageBase64=photo;
-    return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
+    /* Unless the reader typed a plot, the Worker writes one from their photo */
+    var make=!!(photo&&cur.makePlot), length=+$("length").value;
+    if(make){ delete payload.plot; payload.makePlot=true; payload.pageNumber=1; payload.pageTotal=length; }
+    return post(payload).then(function(raw){
+      var d=norm(raw); if(!d.story) throw new Error("empty");
+      if(make&&raw.plot){ d.plot=String(raw.plot); d.total=length; }
+      return d;
+    });
   }
   /* Store a fresh opening in the language it was written in */
   function setOpening(pg,d,l){
+    if(d.plot&&!plotTyped){ bk={plot:d.plot,total:d.total}; $("plot").value=d.plot; }
     pg.data={}; pg.data[l]={title:d.title||T[l].yourStory,note:"",text:d.story};
     chatHistory=[]; setChoices(d.choices,l); failed="";
   }
@@ -1012,7 +1022,7 @@ figcaption a{color:var(--mute)}
     b.disabled=true; say(b,"plotWriting"); hush($("plotNote"));
     post({mode:"plot",lang:l,topic:topic||pickOne(names),refreshSeed:token()}).then(function(d){
       if(!d||!d.plot) throw new Error("empty");
-      $("plot").value=d.plot;
+      $("plot").value=d.plot; plotTyped=false;
     }).catch(function(){ say($("plotNote"),"plotFail"); })
       .then(function(){ b.disabled=false; say(b,"plotIdea"); });
   }
@@ -1081,7 +1091,8 @@ figcaption a{color:var(--mute)}
   }
   function openFromPhoto(photo){
     var id=++runId; used={};
-    cur={seed:"",photo:photo}; bk=boxPlot(); chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
+    cur={seed:"",photo:photo,makePlot:!plotTyped}; bk=plotTyped?boxPlot():null;
+    if(!plotTyped) $("plot").value=""; chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
     book.innerHTML=""; pages=[];
     var pg=buildPage(); pg.own=true; pages.push(pg); book.appendChild(pg.el);
     pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.src=photo;
@@ -1109,7 +1120,11 @@ figcaption a{color:var(--mute)}
   }
   function rewriteOpening(){
     var n=note.value.trim(), id=runId, l=lang;
-    if(busy||!n) return;
+    /* An edited plot is enough to rewrite; so is a name or mood */
+    var edited=plotTyped&&boxPlot()&&(!bk||bk.plot!==boxPlot().plot);
+    if(busy||(!n&&!edited)) return;
+    if(plotTyped) bk=boxPlot();
+    cur.makePlot=!plotTyped;
     setBusy(true); say(working,"reframing",true);
     storyRequest("",null,cur.photo,n,l).then(function(d){
       if(id!==runId) return;
