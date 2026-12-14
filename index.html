@@ -89,7 +89,14 @@ figcaption a{color:var(--mute)}
 .drop-btn:hover{border-color:var(--accent)}
 .drop-btn i{font-style:normal;color:var(--accent);transition:transform .2s}
 .drop-btn[aria-expanded="true"] i{transform:rotate(180deg)}
-.wrap.closed .topics,.wrap.closed #nextCard{display:none}
+.wrap.closed .topics,.wrap.closed #nextCard,.wrap.closed #plotCard{display:none}
+#plotCard label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+#plot{display:block;width:100%;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;outline:none}
+#plot:focus{border-color:var(--accent)}
+.plotrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.plotrow select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.plotrow #plotGo{margin-left:auto;padding:8px 16px;font-size:14px}
+.story .the-end{margin-top:1.4em;text-align:center;font-style:italic;color:var(--mute)}
 .info-btn{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:italic 600 18px/1 var(--serif);cursor:pointer}
 .info-btn:hover{border-color:var(--accent)}
 .help{width:min(560px,calc(100% - 32px));max-height:85vh;overflow-y:auto;scrollbar-width:none;padding:20px 22px;color:var(--ink)}
@@ -129,9 +136,24 @@ figcaption a{color:var(--mute)}
     </div>
   </header>
 
-  <button class="card drop-btn" id="dropBtn" type="button" aria-expanded="false" aria-controls="topics nextCard"><span data-k="drop">Topics and next steps</span><i aria-hidden="true">▾</i></button>
+  <button class="card drop-btn" id="dropBtn" type="button" aria-expanded="false" aria-controls="topics plotCard nextCard"><span data-k="drop">Topics, plot and next steps</span><i aria-hidden="true">▾</i></button>
 
   <nav class="topics" id="topics" data-aria="topics" aria-label="Story topics"></nav>
+
+  <section class="card next" id="plotCard">
+    <label for="plot" data-k="plotLabel">Plot</label>
+    <textarea id="plot" rows="3" maxlength="600" data-ph="plotPh" placeholder="Who, where, what they want and what stands in the way…"></textarea>
+    <div class="plotrow">
+      <button class="btn ghost" id="plotIdea" type="button" data-k="plotIdea">Surprise me with a plot</button>
+      <select id="length" data-aria="lengthLabel" aria-label="Book length">
+        <option value="6" data-k="len6">Short book · 6 pages</option>
+        <option value="10" data-k="len10">Longer book · 10 pages</option>
+        <option value="0" data-k="len0">Open-ended</option>
+      </select>
+      <button class="btn" id="plotGo" type="button" data-k="plotGo">Start the book</button>
+    </div>
+    <p class="ideas" id="plotNote" aria-live="polite"></p>
+  </section>
 
   <div class="status" id="status"></div>
 
@@ -176,10 +198,11 @@ figcaption a{color:var(--mute)}
   <ol>
     <li><b>Read the opening.</b> A story and a photo appear as soon as Fable loads.</li>
     <li><b>Turn the page.</b> “Next Page” on the last page lets the narrator choose what happens and write it. You can also swipe between pages.</li>
-    <li><b>Steer it yourself.</b> Open “Topics and next steps”, then tap a choice or type your own idea and press “Send”.</li>
+    <li><b>Steer it yourself.</b> Open “Topics, plot and next steps”, then tap a choice or type your own idea and press “Send”.</li>
     <li><b>Find fresh ideas.</b> The tabs group the choices, and “Refresh ideas” brings new ones. Gold outlines mark choices written for your story.</li>
     <li><b>Pick a subject.</b> Tap a topic to start a new story from it, or “New story” for another one.</li>
     <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
+    <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. A photo you upload while the box is filled follows it too.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
   </ol>
 
@@ -195,10 +218,11 @@ figcaption a{color:var(--mute)}
   <ol>
     <li><b>Lee el comienzo.</b> Al abrir Fable aparecen una historia y una foto.</li>
     <li><b>Pasa la página.</b> En la última página, «Página siguiente» deja que el narrador elija qué ocurre y lo escriba. También puedes deslizar entre páginas.</li>
-    <li><b>Guía la historia.</b> Abre «Temas y siguientes pasos», toca una opción o escribe tu idea y pulsa «Enviar».</li>
+    <li><b>Guía la historia.</b> Abre «Temas, trama y siguientes pasos», toca una opción o escribe tu idea y pulsa «Enviar».</li>
     <li><b>Busca ideas nuevas.</b> Las pestañas agrupan las opciones y «Otras ideas» trae más. El borde dorado señala las escritas para tu historia.</li>
     <li><b>Elige un tema.</b> Toca un tema para empezar otra historia, o «Nueva historia».</li>
     <li><b>Usa tu foto.</b> Toca «Tu foto» o arrastra una imagen a la página. Añade un nombre o ambiente y toca «Reescribir el comienzo».</li>
+    <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Una foto que subas con la casilla llena también la seguirá.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
   </ol>
 
@@ -240,7 +264,8 @@ figcaption a{color:var(--mute)}
     "newStory": "New story",
     "language": "Language",
     "helpLabel": "Help and how Fable works",
-    "drop": "Topics and next steps",
+    "drop": "Topics, plot and next steps",
+    "plotLabel": "Plot", "plotPh": "Who, where, what they want and what stands in the way…", "plotIdea": "Surprise me with a plot", "plotWriting": "Writing a plot…", "plotGo": "Start the book", "lengthLabel": "Book length", "len6": "Short book · 6 pages", "len10": "Longer book · 10 pages", "len0": "Open-ended", "plotEmpty": "Write a plot, or tap “Surprise me with a plot”, to begin.", "plotFail": "The plot is still brewing. Tap the button once more.", "bookOf": "book of {n}", "theEnd": "The end. Start a new book whenever you like.", "endMark": "The end",
     "topics": "Story topics",
     "surprise": "Surprise me",
     "whatNext": "What happens next?",
@@ -283,7 +308,8 @@ figcaption a{color:var(--mute)}
     "newStory": "Nueva historia",
     "language": "Idioma",
     "helpLabel": "Ayuda y cómo funciona Fable",
-    "drop": "Temas y siguientes pasos",
+    "drop": "Temas, trama y siguientes pasos",
+    "plotLabel": "Trama", "plotPh": "Quién, dónde, qué quiere y qué se interpone…", "plotIdea": "Sorpréndeme con una trama", "plotWriting": "Escribiendo una trama…", "plotGo": "Empezar el libro", "lengthLabel": "Extensión del libro", "len6": "Libro corto · 6 páginas", "len10": "Libro largo · 10 páginas", "len0": "Final abierto", "plotEmpty": "Escribe una trama, o toca «Sorpréndeme con una trama», para empezar.", "plotFail": "La trama sigue en marcha. Toca el botón otra vez.", "bookOf": "libro de {n}", "theEnd": "Fin. Empieza otro libro cuando quieras.", "endMark": "Fin",
     "topics": "Temas de las historias",
     "surprise": "Sorpréndeme",
     "whatNext": "¿Qué pasa ahora?",
@@ -412,8 +438,14 @@ figcaption a{color:var(--mute)}
   var $ = function(id){return document.getElementById(id)};
   var status=$("status"), bookWrap=$("bookWrap"), book=$("book"), msg=$("msg"), sendBtn=$("send"),
       pillsEl=$("pills"), nextCard=$("nextCard"), noteRow=$("noteRow"), note=$("note"), rewriteB=$("rewrite"), tabsEl=$("tabs"), refreshB=$("refresh"), ideasEl=$("ideas"), working=$("working"), ind=$("ind"), prevB=$("prev"), nextB=$("nextPage");
-  var chatHistory=[], pages=[], ideasBy={}, failed="", tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
+  var bk=null, chatHistory=[], pages=[], ideasBy={}, failed="", tab="all", busy=false, runId=0, used={}, cur={seed:"",hit:null};
 
+  function ended(){ return !!(bk&&bk.total&&pages.length>=bk.total); }
+  function plotted(payload,page){
+    if(bk){ payload.plot=bk.plot; payload.pageNumber=page; payload.pageTotal=bk.total; }
+    return payload;
+  }
+  function boxPlot(){ var p=$("plot").value.trim(); return p?{plot:p,total:+$("length").value}:null; }
   function post(payload){
     if(!payload.lang) payload.lang=lang;
     return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
@@ -431,7 +463,7 @@ figcaption a{color:var(--mute)}
     return chatHistory.map(function(m){ return m.role==="assistant"?{role:m.role,content:words(pages[++k]).text}:m; });
   }
   function setBusy(b){
-    busy=b; sendBtn.disabled=b; refreshB.disabled=b; rewriteB.disabled=b;
+    busy=b; sendBtn.disabled=b||ended(); refreshB.disabled=b||ended(); rewriteB.disabled=b;
     if(pages.length) updateNav();
     pillsEl.querySelectorAll("button").forEach(function(x){x.disabled=b;});
     if(!b) setTimeout(translatePages,0);
@@ -605,12 +637,13 @@ figcaption a{color:var(--mute)}
     if(d.title){ var h=document.createElement("h2"); h.textContent=d.title; pg.story.appendChild(h); }
     if(note){ var n=document.createElement("div"); n.className="you"; n.textContent=note; pg.story.appendChild(n); }
     paras(pg.story,d.text);
+    if(pg.end){ var f=document.createElement("p"); f.className="the-end"; f.textContent=t("endMark"); pg.story.appendChild(f); }
   }
   function index(){ return Math.max(0,Math.min(pages.length-1,Math.round(book.scrollLeft/(book.clientWidth||1)))); }
   function updateNav(){
     var i=index();
-    ind.textContent=t("page").replace("{i}",i+1).replace("{n}",pages.length);
-    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory());
+    ind.textContent=t("page").replace("{i}",i+1).replace("{n}",pages.length)+(bk&&bk.total?" · "+t("bookOf").replace("{n}",bk.total):"");
+    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
   }
   function goTo(i,smooth){
     i=Math.max(0,Math.min(pages.length-1,i));
@@ -625,7 +658,7 @@ figcaption a{color:var(--mute)}
   };
   /* Past the last page, the narrator picks the next step and writes it */
   function carryOn(){
-    if(busy||!hasStory()) return;
+    if(busy||!hasStory()||ended()) return;
     /* offer the plot development, the action and the character choice first */
     var order=[4,3,2,0,5,1];
     var best=ideas().filter(function(x){return !taken[x.text];})
@@ -638,7 +671,7 @@ figcaption a{color:var(--mute)}
   }
   window.addEventListener("resize",function(){ goTo(index(),false); });
   document.addEventListener("keydown",function(e){
-    if(e.target===msg||e.target===note||$("help").open) return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("help").open) return;
     if(e.key==="ArrowLeft") goTo(index()-1,true);
     if(e.key==="ArrowRight") goTo(index()+1,true);
   });
@@ -665,6 +698,7 @@ figcaption a{color:var(--mute)}
   }
   function renderPills(){
     pillsEl.innerHTML="";
+    if(ended()){ say(ideasEl,"theEnd"); return; }
     visibleChoices().forEach(function(o){
       var b=document.createElement("button"); b.className=o.ai?"pill ai":"pill"; b.type="button"; b.textContent=o.label; b.disabled=busy;
       b.onclick=function(){ turn(o.send,o.meta.opt?o.meta:{note:o.label,used:o.meta.used}); };
@@ -715,7 +749,7 @@ figcaption a{color:var(--mute)}
 
   /* A new refreshSeed asks for new angles; the passage in the reply is set aside */
   function refreshIdeas(){
-    if(busy) return;
+    if(busy||ended()) return;
     var id=runId;
     var ask="Reader request: keep the story exactly where it is and offer six fresh continuation choices, "+
       "each naming specific characters, objects or places from this story. Order them as: two about origins or backstory, "+
@@ -723,7 +757,7 @@ figcaption a{color:var(--mute)}
       (ideas().length?" Explore directions other than these: "+ideas().map(function(x){return x.text;}).join(" | "):"");
     var rl=lang;
     setBusy(true); deal(); renderPills(); say(refreshB,"refreshing"); say(ideasEl,"gathering");
-    post({mode:"chat",lang:rl,storyContext:context(),messages:history().concat([{role:"user",content:ask}]),refreshSeed:token()}).then(function(d){
+    post(plotted({mode:"chat",lang:rl,storyContext:context(),messages:history().concat([{role:"user",content:ask}]),refreshSeed:token()},pages.length+1)).then(function(d){
       if(id!==runId) return;
       var fresh=normReply(d).choices; if(!fresh.length) throw new Error("empty");
       setChoices(fresh,rl); renderPills();
@@ -735,7 +769,7 @@ figcaption a{color:var(--mute)}
 
   /* ---------- Opening: photo first, then a story written for it ---------- */
   function storyRequest(seed,hit,photo,note,l){
-    var payload={mode:"story",lang:l,prompt:photo?(note||""):seed,startAngle:DEFAULT_ANGLE[l],refreshSeed:token()};
+    var payload=plotted({mode:"story",lang:l,prompt:photo?(note||""):seed,startAngle:photo||hit?DEFAULT_ANGLE[l]:"",refreshSeed:token()},1);
     if(hit) payload.photoDescription=describe(hit);
     if(photo) payload.imageBase64=photo;
     return post(payload).then(function(d){ d=norm(d); if(!d.story) throw new Error("empty"); return d; });
@@ -746,7 +780,7 @@ figcaption a{color:var(--mute)}
     chatHistory=[]; setChoices(d.choices,l); failed="";
   }
   function begin(){
-    var id=++runId; used={};
+    var id=++runId; used={}; bk=null;
     var seed=nextSeed();
     bookWrap.hidden=true; setBusy(true); hush(working);
     say(status,"finding",true);
@@ -778,21 +812,55 @@ figcaption a{color:var(--mute)}
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
+  /* A book from a plot: write page 1 first, then find a photo that suits it */
+  function startBook(){
+    var next=boxPlot();
+    if(!next){ say($("plotNote"),"plotEmpty"); return; }
+    var id=++runId, l=lang; used={}; bk=next;
+    hush($("plotNote")); setOpen(false); bookWrap.hidden=true; setBusy(true); hush(working);
+    say(status,"writing",true);
+    storyRequest("",null,null,"",l).then(function(d){
+      if(id!==runId) return;
+      cur={seed:nextSeed()}; taken={}; tab="all";
+      book.innerHTML=""; pages=[];
+      var pg=buildPage(); pages.push(pg); book.appendChild(pg.el);
+      setOpening(pg,d,l); render(pg);
+      status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
+      illustrate(pg,[d.imageQuery,cur.seed],id);
+      goTo(0,false); updateNav(); renderTabs(); renderPills();
+      window.scrollTo({top:0});
+    }).catch(function(){
+      if(id===runId) retry("firstFail",startBook);
+    }).then(function(){ if(id===runId) setBusy(false); });
+  }
+  function surprisePlot(){
+    var b=$("plotIdea"), names=Object.keys(TOPICS), l=lang;
+    b.disabled=true; say(b,"plotWriting"); hush($("plotNote"));
+    post({mode:"plot",lang:l,topic:topic||pickOne(names),refreshSeed:token()}).then(function(d){
+      if(!d||!d.plot) throw new Error("empty");
+      $("plot").value=d.plot;
+    }).catch(function(){ say($("plotNote"),"plotFail"); })
+      .then(function(){ b.disabled=false; say(b,"plotIdea"); });
+  }
+  $("plotGo").onclick=startBook;
+  $("plotIdea").onclick=surprisePlot;
+
   /* ---------- Each choice or message adds a page with its own photo ---------- */
   function turn(instruction,meta){
-    if(busy) return;
+    if(busy||ended()) return;
     var typed=!meta; meta=meta||{note:instruction};
     var l=lang, id=runId;
     setBusy(true); msg.value=""; setOpen(false);
     say(working,"nextPage",true);
     chatHistory.push({role:"user",content:instruction});
-    post({mode:"chat",lang:l,storyContext:context(),messages:history()}).then(function(d){
+    post(plotted({mode:"chat",lang:l,storyContext:context(),messages:history()},pages.length+1)).then(function(d){
       if(id!==runId) return;
       var nr=normReply(d); if(!nr.passage) throw new Error("empty");
       if(meta.used) taken[meta.used]=1;
       var pg=buildPage(); pg.opt=meta.opt; pg.noteKey=meta.noteKey;
       pg.data[l]={title:"",note:meta.note||"",text:nr.passage};
       pages.push(pg); book.appendChild(pg.el);
+      pg.end=ended();
       chatHistory.push({role:"assistant",content:nr.passage});
       setChoices(nr.choices,l); tab="all"; failed="";
       render(pg); hush(working);
@@ -838,7 +906,7 @@ figcaption a{color:var(--mute)}
   }
   function openFromPhoto(photo){
     var id=++runId; used={};
-    cur={seed:"",photo:photo}; chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
+    cur={seed:"",photo:photo}; bk=boxPlot(); chatHistory=[]; taken={}; ideasBy={}; failed=""; tab="all"; note.value="";
     book.innerHTML=""; pages=[];
     var pg=buildPage(); pg.own=true; pages.push(pg); book.appendChild(pg.el);
     pg.img.onload=function(){ pg.fig.hidden=false; }; pg.img.src=photo;
