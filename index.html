@@ -90,8 +90,19 @@ figcaption a{color:var(--mute)}
 .drop-btn i{font-style:normal;color:var(--accent);transition:transform .2s}
 .drop-btn[aria-expanded="true"] i{transform:rotate(180deg)}
 .wrap.closed .topics,.wrap.closed #nextCard{display:none}
+.info-btn{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:italic 600 18px/1 var(--serif);cursor:pointer}
+.info-btn:hover{border-color:var(--accent)}
+.help{width:min(560px,calc(100% - 32px));max-height:85vh;overflow-y:auto;scrollbar-width:none;padding:20px 22px;color:var(--ink)}
+.help::-webkit-scrollbar{display:none}
+.help::backdrop{background:rgba(31,30,27,.4)}
+.help-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.help h2{margin:0;font:400 26px/1.2 var(--serif)}
+.help h3{margin:20px 0 8px;font-size:15px}
+.help ol{margin:0;padding-left:20px}
+.help li,.help p{margin:0 0 8px;font-size:14px;line-height:1.55}
 [hidden]{display:none!important}
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
+@media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -103,6 +114,7 @@ figcaption a{color:var(--mute)}
     <div class="acts">
       <button class="btn ghost" id="photoBtn" type="button">Your photo</button>
       <button class="btn ghost" id="new" type="button">New story</button>
+      <button class="info-btn" id="infoBtn" type="button" aria-label="Help and how Fable works" aria-haspopup="dialog">i</button>
       <input type="file" id="file" accept="image/*" hidden>
     </div>
   </header>
@@ -142,6 +154,30 @@ figcaption a{color:var(--mute)}
 
   </main>
 </div>
+
+<dialog class="card help" id="help" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <h2 id="helpTitle">About Fable</h2>
+    <button class="btn ghost" id="helpClose" type="button">Close</button>
+  </div>
+
+  <h3>How to use it</h3>
+  <ol>
+    <li><b>Read the opening.</b> A story and a photo appear as soon as Fable loads.</li>
+    <li><b>Turn the page.</b> “Next Page” on the last page lets the narrator choose what happens and write it. You can also swipe between pages.</li>
+    <li><b>Steer it yourself.</b> Open “Topics and next steps”, then tap a choice or type your own idea and press “Send”.</li>
+    <li><b>Find fresh ideas.</b> The tabs group the choices, and “Refresh ideas” brings new ones. Gold outlines mark choices written for your story.</li>
+    <li><b>Pick a subject.</b> Tap a topic to start a new story from it, or “New story” for another one.</li>
+    <li><b>Use your photo.</b> Tap “Your photo” or drop an image on the page. Add a name or mood, then tap “Rewrite opening”.</li>
+  </ol>
+
+  <h3>How it works</h3>
+  <p><b>Subjects</b> come from 288 ideas in 12 topics, picked at random, with fresh ones first.</p>
+  <p><b>Photos</b> come from Wikimedia Commons, with credit under each one.</p>
+  <p><b>Words</b> are written by AI: Llama 3.1, running on Cloudflare Workers AI. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
+  <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI reads them to shape the story.</p>
+  <p><b>Memory:</b> this browser remembers your topic and the photos you have seen. Each story lasts until you reload or start another.</p>
+</dialog>
 
 <script>
 (function(){
@@ -441,7 +477,7 @@ figcaption a{color:var(--mute)}
   }
   window.addEventListener("resize",function(){ goTo(index(),false); });
   document.addEventListener("keydown",function(e){
-    if(e.target===msg||e.target===note) return;
+    if(e.target===msg||e.target===note||$("help").open) return;
     if(e.key==="ArrowLeft") goTo(index()-1,true);
     if(e.key==="ArrowRight") goTo(index()+1,true);
   });
@@ -643,6 +679,14 @@ figcaption a{color:var(--mute)}
   sendBtn.onclick=submit;
   msg.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
   $("new").onclick=function(){ begin(); };
+
+  var help=$("help");
+  $("infoBtn").onclick=function(){ help.showModal(); help.scrollTop=0; };
+  $("helpClose").onclick=function(){ help.close(); };
+  help.addEventListener("click",function(e){
+    var r=help.getBoundingClientRect();
+    if(e.target===help&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) help.close();
+  });
 
   var dropBtn=$("dropBtn");
   function setOpen(o){
