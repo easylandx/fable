@@ -157,7 +157,7 @@ figcaption a{color:var(--mute)}
 .nav .btn.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:36px;height:38px;padding:0 4px;font-size:10px;line-height:11px}
 .nav .act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .act span{font-size:10px;color:inherit}
-#readBtn{--c:#6A3FB5}#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}#bookShare{--c:#075E54}
+#readBtn{--c:#6A3FB5}#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}#mineBtn{--c:#B4530A}#bookShare{--c:#075E54}
 .nav .btn.act#bookShare{border:2px solid #D4AF37}
 .nav .act#bookShare svg{fill:currentColor;stroke:none}
 .nav .btn.act,.nav .btn.act:hover:not(:disabled){background:var(--c);border-color:var(--c);color:#fff}
@@ -195,6 +195,7 @@ figcaption a{color:var(--mute)}
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav .btn{padding:8px 5px;font-size:12.5px}}
 @media(max-width:420px){.nav{gap:3px}.nav .btn{padding:8px 4px;font-size:12px}.nav .btn.act{min-width:34px;padding:0 1px}.nav span#ind{font-size:11px}}
+@media(max-width:480px){#prev,#nextPage{font-size:0!important;min-width:28px;padding:0!important}#prev::before,#nextPage::before{font-size:22px;line-height:1}#prev::before{content:"‹"}#nextPage::before{content:"›"}}
 @media(max-width:350px){.nav{gap:2px}.nav .btn{padding:8px 3px;font-size:11px}.nav .btn.act{min-width:30px;padding:0}.nav span#ind{font-size:11px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -259,6 +260,8 @@ figcaption a{color:var(--mute)}
       <span id="ind">1/1</span>
       <button class="btn ghost act" id="readBtn" type="button" data-aria="readLabel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span data-k="readShort"></span></button>
       <button class="btn ghost act" id="swapBtn" type="button" data-aria="another"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span data-k="photoShort"></span></button>
+      <button class="btn ghost act" id="mineBtn" type="button" data-aria="mineLabel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10.5v5M9.5 13h5"/></svg><span data-k="mineShort"></span></button>
+      <input type="file" id="pageFile" accept="image/*" hidden>
       <button class="btn ghost act" id="pageBtn" type="button" data-aria="sharePage"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg><span data-k="shareShort"></span></button>
       <button class="btn ghost act" id="pdfBtn" type="button" data-aria="pdfBtn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-k="pdfShort"></span></button>
       <button class="btn ghost act" id="bookShare" type="button" data-aria="bookShare"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span data-k="bookShort"></span></button>
@@ -307,7 +310,7 @@ figcaption a{color:var(--mute)}
     <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. Upload a photo and Fable writes the plot from what it shows. If you typed your own, it follows that instead. Edit the plot, then tap “Rewrite opening” to change the start.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
     <li><b>Listen.</b> Tap “Read” to hear the page. It turns to the following pages by itself; tap “Stop” to end.</li>
-    <li><b>Swap a picture.</b> Tap “Photo” above the page to search again.</li>
+    <li><b>Swap a picture.</b> Tap “Photo” above the page to search again, or “Mine” to put your own photo on that page. The words stay the same.</li>
     <li><b>Share a page.</b> “Share” makes a picture of the page, with its photo and text, to send on WhatsApp.</li>
     <li><b>Send the whole book.</b> Tap “Book” (the WhatsApp icon) to make a PDF of every page. On a phone, pick WhatsApp and a chat. On a computer, the PDF downloads and WhatsApp Web opens so you can attach it.</li>
     <li><b>Keep the book.</b> Tap “PDF”, add your name if you like, and choose “Save as PDF” in the print window.</li>
@@ -332,7 +335,7 @@ figcaption a{color:var(--mute)}
     <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Si subes una foto, Fable escribe la trama a partir de lo que muestra. Si has escrito la tuya, sigue esa. Edita la trama y toca «Reescribir el comienzo» para cambiar el principio.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
     <li><b>Escucha.</b> Toca «Oír» para escuchar la página. Pasa solo a las siguientes; toca «Parar» para terminar.</li>
-    <li><b>Cambia una imagen.</b> Toca «Foto» sobre la página para buscar de nuevo.</li>
+    <li><b>Cambia una imagen.</b> Toca «Foto» sobre la página para buscar de nuevo, o «Mía» para poner tu propia foto en esa página. El texto no cambia.</li>
     <li><b>Comparte una página.</b> «Enviar» crea una imagen de la página, con su foto y su texto, para enviarla por WhatsApp.</li>
     <li><b>Envía el libro completo.</b> Toca «Libro» (el icono de WhatsApp) para crear un PDF con todas las páginas. En el móvil, elige WhatsApp y un chat. En el ordenador, el PDF se descarga y se abre WhatsApp Web para que lo adjuntes.</li>
     <li><b>Guarda el libro.</b> Toca «PDF», añade tu nombre si quieres y elige «Guardar como PDF» en la ventana de impresión.</li>
@@ -375,7 +378,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Your photo",
     "another": "Another photo", "searching": "Searching…", "noPhoto": "No other photo found. Try again later.", "sharePage": "Share page",
     "pdfBtn": "Save as PDF", "authorLabel": "Your name for the cover (optional)", "pdfGo": "Create PDF", "pdfHint": "In the print window, choose “Save as PDF”.", "pdfWait": "Preparing your book…", "pdfInApp": "This in-app browser may not print. If nothing happens, open Fable in Chrome or Safari and make your book there.", "by": "A story by {n}", "toBe": "To be continued", "shareStart": "Start your own story on Fable:",
-    "cardWait": "Making your picture…", "cardFail": "The picture could not be made. Try again.", "cardAgain": "Picture ready. Tap “Share page” again.", "cardCopied": "Picture copied. Paste it into your WhatsApp chat.", "cardSaved": "Picture downloaded. Attach it in WhatsApp.", "bookShare": "Send the whole book on WhatsApp", "bookShort": "Book", "bookWait": "Making your book PDF…", "bookFail": "The PDF could not be made. Try again.", "bookAgain": "Book ready. Tap “Book” again.", "bookSaved": "Book PDF downloaded. Attach it in your WhatsApp chat.",
+    "cardWait": "Making your picture…", "cardFail": "The picture could not be made. Try again.", "cardAgain": "Picture ready. Tap “Share page” again.", "cardCopied": "Picture copied. Paste it into your WhatsApp chat.", "cardSaved": "Picture downloaded. Attach it in WhatsApp.", "bookShare": "Send the whole book on WhatsApp", "bookShort": "Book", "mineShort": "Mine", "mineLabel": "Use my own photo on this page", "bookWait": "Making your book PDF…", "bookFail": "The PDF could not be made. Try again.", "bookAgain": "Book ready. Tap “Book” again.", "bookSaved": "Book PDF downloaded. Attach it in your WhatsApp chat.",
     "aiArt": "Illustration drawn by AI (FLUX.1 schnell)",
     "madeBy": "Created by",
     "shareLabel": "Share on WhatsApp",
@@ -429,7 +432,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Tu foto",
     "another": "Otra foto", "searching": "Buscando…", "noPhoto": "No hay otra foto. Prueba más tarde.", "sharePage": "Compartir página",
     "pdfBtn": "Guardar en PDF", "authorLabel": "Tu nombre para la portada (opcional)", "pdfGo": "Crear PDF", "pdfHint": "En la ventana de impresión, elige «Guardar como PDF».", "pdfWait": "Preparando tu libro…", "pdfInApp": "Este navegador integrado quizá no imprima. Si no pasa nada, abre Fable en Chrome o Safari y crea allí tu libro.", "by": "Una historia de {n}", "toBe": "Continuará", "shareStart": "Empieza tu propia historia en Fable:",
-    "cardWait": "Creando tu imagen…", "cardFail": "No se pudo crear la imagen. Inténtalo otra vez.", "cardAgain": "Imagen lista. Toca «Compartir página» otra vez.", "cardCopied": "Imagen copiada. Pégala en tu chat de WhatsApp.", "cardSaved": "Imagen descargada. Adjúntala en WhatsApp.", "bookShare": "Enviar el libro completo por WhatsApp", "bookShort": "Libro", "bookWait": "Creando el PDF de tu libro…", "bookFail": "No se pudo crear el PDF. Inténtalo otra vez.", "bookAgain": "Libro listo. Toca «Libro» otra vez.", "bookSaved": "PDF del libro descargado. Adjúntalo en tu chat de WhatsApp.",
+    "cardWait": "Creando tu imagen…", "cardFail": "No se pudo crear la imagen. Inténtalo otra vez.", "cardAgain": "Imagen lista. Toca «Compartir página» otra vez.", "cardCopied": "Imagen copiada. Pégala en tu chat de WhatsApp.", "cardSaved": "Imagen descargada. Adjúntala en WhatsApp.", "bookShare": "Enviar el libro completo por WhatsApp", "bookShort": "Libro", "mineShort": "Mía", "mineLabel": "Poner mi propia foto en esta página", "bookWait": "Creando el PDF de tu libro…", "bookFail": "No se pudo crear el PDF. Inténtalo otra vez.", "bookAgain": "Libro listo. Toca «Libro» otra vez.", "bookSaved": "PDF del libro descargado. Adjúntalo en tu chat de WhatsApp.",
     "aiArt": "Ilustración creada con IA (FLUX.1 schnell)",
     "madeBy": "Creado por",
     "shareLabel": "Compartir por WhatsApp",
@@ -742,7 +745,7 @@ figcaption a{color:var(--mute)}
       .then(function(j){
         if(!j||!j.image) throw new Error("no image");
         artFails=0;
-        if(id!==runId) return true;
+        if(id!==runId||pg.own) return true;
         pg.ai=true; pg.hit=null; pg.fig.className="art";
         pg.img.onload=function(){ pg.fig.hidden=false; };
         pg.img.onerror=function(){ pg.fig.hidden=true; };
@@ -782,7 +785,7 @@ figcaption a{color:var(--mute)}
     pg.cap.appendChild(document.createTextNode((lic?" · "+lic:"")+" · Wikimedia Commons"));
   }
   function fillFigure(pg,hit,q){
-    if(!hit) return;
+    if(!hit||pg.own) return;
     pg.hit=hit;
     pg.img.onload=function(){ pg.fig.hidden=false; };
     pg.img.onerror=function(){ pg.fig.hidden=true; };
@@ -813,8 +816,23 @@ figcaption a{color:var(--mute)}
     return list.filter(function(q,i){ return q&&list.indexOf(q)===i; });
   }
   /* Each tap starts from the next set of words, so a poor match is not searched for ever */
+  /* The reader's own picture on the page in view; the words stay as they are */
+  var mineFor=null;
+  $("mineBtn").onclick=function(){ mineFor=pages[index()]; if(mineFor) $("pageFile").click(); };
+  $("pageFile").onchange=function(){
+    var input=$("pageFile"), f=input.files&&input.files[0], pg=mineFor; input.value="";
+    if(!f||!pg) return;
+    if(!/^image\//.test(f.type)) return notice("badFile");
+    resize(f).then(function(photo){
+      if(pages.indexOf(pg)<0) return; /* a new story was started meanwhile */
+      pg.own=true; pg.mine=true; pg.ai=false; pg.hit=null; pg.picked=(pg.picked||0)+1; pg.fig.className="";
+      pg.img.onload=function(){ pg.fig.hidden=false; prepareCard(); prepareBook(); };
+      pg.img.onerror=function(){ pg.fig.hidden=true; };
+      pg.img.src=photo; renderCaption(pg); updateNav();
+    }).catch(function(){ notice("badFile"); });
+  };
   function anotherPhoto(pg){
-    var list=pg.queries.length?pg.queries:[pickOne(SEEDS)], start=pg.tries++%list.length, id=runId, k=0;
+    var list=pg.queries.length?pg.queries:[pickOne(SEEDS)], start=pg.tries++%list.length, id=runId, k=0, picked=pg.picked;
     pg.swapping=true; updateNav(); notice("searching",true);
     function done(){ pg.swapping=false; updateNav(); notice(); }
     (function look(){
@@ -822,8 +840,9 @@ figcaption a{color:var(--mute)}
       var q=list[(start+k++)%list.length];
       findImage(q).then(function(h){
         if(id!==runId) return;
+        if(pg.picked!==picked) return done(); /* the reader chose a picture meanwhile */
         if(!h) return look();
-        pg.ai=false; pg.fig.className=""; fillFigure(pg,h,q); done();
+        pg.own=false; pg.mine=false; pg.ai=false; pg.fig.className=""; fillFigure(pg,h,q); done();
       });
     })();
   }
@@ -843,7 +862,7 @@ figcaption a{color:var(--mute)}
     var all=(bk&&bk.total)||pages.length, pg=pages[i], ready=!!(pg&&words(pg));
     ind.textContent=(i+1)+"/"+all;
     ind.title=t("page").replace("{i}",i+1).replace("{n}",pages.length)+(bk&&bk.total?" · "+t("bookOf").replace("{n}",bk.total):"");
-    var swap=$("swapBtn"); swap.disabled=!ready||!!pg.own||!!pg.swapping; swap.classList.toggle("searching",!!(pg&&pg.swapping));
+    $("mineBtn").disabled=!ready; var swap=$("swapBtn"); swap.disabled=!ready||(!!pg.own&&!pg.mine)||!!pg.swapping; swap.classList.toggle("searching",!!(pg&&pg.swapping));
     $("pageBtn").disabled=!ready; $("readBtn").disabled=!ready&&!reading; $("pdfBtn").disabled=busy||!hasStory(); $("bookShare").disabled=busy||!hasStory(); prepareBook();
     prepareCard(); prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
   }
@@ -1087,8 +1106,11 @@ figcaption a{color:var(--mute)}
         goTo(0,false); updateNav(); renderTabs(); renderPills();
         window.scrollTo({top:0});
       });
-    }).catch(function(){
-      if(id===runId) retry("firstFail",begin);
+    }).catch(function(e){
+      if(id!==runId) return;
+      retry("firstFail",begin);
+      /* The reason, in small print, so a screenshot shows what failed */
+      var why=document.createElement("small"); why.textContent=" ("+((e&&e.message)||e)+")"; status.appendChild(why);
     }).then(function(){ if(id===runId) setBusy(false); });
   }
 
