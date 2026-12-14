@@ -285,7 +285,7 @@ figcaption a{color:var(--mute)}
     <li><b>Give it a plot.</b> Type or paste one, or tap “Surprise me with a plot”. Choose a length and tap “Start the book”: every page follows the plot, and short and longer books reach an ending. A photo you upload while the box is filled follows it too.</li>
     <li><b>Change language.</b> Tap a flag and Fable translates the open pages.</li>
     <li><b>Swap a picture.</b> Tap “Another photo” under a page to search again.</li>
-    <li><b>Share a page.</b> “Share page” sends that page’s text on WhatsApp, with a link to Fable to start a new story.</li>
+    <li><b>Share a page.</b> “Share page” makes a picture of the page, with its photo and text, to send on WhatsApp.</li>
     <li><b>Keep the book.</b> Tap “Save as PDF”, add your name if you like, and choose “Save as PDF” in the print window.</li>
   </ol>
 
@@ -308,7 +308,7 @@ figcaption a{color:var(--mute)}
     <li><b>Dale una trama.</b> Escríbela o pégala, o toca «Sorpréndeme con una trama». Elige la extensión y toca «Empezar el libro»: cada página sigue la trama, y los libros cortos y largos llegan a un final. Una foto que subas con la casilla llena también la seguirá.</li>
     <li><b>Cambia de idioma.</b> Toca una bandera y Fable traduce las páginas abiertas.</li>
     <li><b>Cambia una imagen.</b> Toca «Otra foto» bajo una página para buscar de nuevo.</li>
-    <li><b>Comparte una página.</b> «Compartir página» envía el texto de esa página por WhatsApp, con un enlace a Fable para empezar otra historia.</li>
+    <li><b>Comparte una página.</b> «Compartir página» crea una imagen de la página, con su foto y su texto, para enviarla por WhatsApp.</li>
     <li><b>Guarda el libro.</b> Toca «Guardar en PDF», añade tu nombre si quieres y elige «Guardar como PDF» en la ventana de impresión.</li>
   </ol>
 
@@ -349,6 +349,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Your photo",
     "another": "Another photo", "searching": "Searching…", "noPhoto": "No other photo found. Try again later.", "sharePage": "Share page",
     "pdfBtn": "Save as PDF", "authorLabel": "Your name for the cover (optional)", "pdfGo": "Create PDF", "pdfHint": "In the print window, choose “Save as PDF”.", "pdfWait": "Preparing your book…", "pdfInApp": "This in-app browser may not print. If nothing happens, open Fable in Chrome or Safari and make your book there.", "by": "A story by {n}", "toBe": "To be continued", "shareStart": "Start your own story on Fable:",
+    "cardWait": "Making your picture…", "cardFail": "The picture could not be made. Try again.", "cardAgain": "Picture ready. Tap “Share page” again.", "cardCopied": "Picture copied. Paste it into your WhatsApp chat.", "cardSaved": "Picture downloaded. Attach it in WhatsApp.",
     "aiArt": "Illustration drawn by AI (FLUX.1 schnell)",
     "madeBy": "Created by",
     "shareLabel": "Share on WhatsApp",
@@ -399,6 +400,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Tu foto",
     "another": "Otra foto", "searching": "Buscando…", "noPhoto": "No hay otra foto. Prueba más tarde.", "sharePage": "Compartir página",
     "pdfBtn": "Guardar en PDF", "authorLabel": "Tu nombre para la portada (opcional)", "pdfGo": "Crear PDF", "pdfHint": "En la ventana de impresión, elige «Guardar como PDF».", "pdfWait": "Preparando tu libro…", "pdfInApp": "Este navegador integrado quizá no imprima. Si no pasa nada, abre Fable en Chrome o Safari y crea allí tu libro.", "by": "Una historia de {n}", "toBe": "Continuará", "shareStart": "Empieza tu propia historia en Fable:",
+    "cardWait": "Creando tu imagen…", "cardFail": "No se pudo crear la imagen. Inténtalo otra vez.", "cardAgain": "Imagen lista. Toca «Compartir página» otra vez.", "cardCopied": "Imagen copiada. Pégala en tu chat de WhatsApp.", "cardSaved": "Imagen descargada. Adjúntala en WhatsApp.",
     "aiArt": "Ilustración creada con IA (FLUX.1 schnell)",
     "madeBy": "Creado por",
     "shareLabel": "Compartir por WhatsApp",
@@ -776,6 +778,7 @@ figcaption a{color:var(--mute)}
       say(b,k); b.onclick=fn; tools.appendChild(b); return b;
     }
     var pg={el:wrap,fig:fig,img:img,cap:cap,story:st,data:{},tools:tools,info:info,queries:[],tries:0};
+    img.addEventListener("load",function(){ setTimeout(prepareCard,0); });
     pg.swap=tool("another",function(){ anotherPhoto(pg); });
     tool("sharePage",function(){ sharePage(pg); });
     return pg;
@@ -814,7 +817,7 @@ figcaption a{color:var(--mute)}
   function updateNav(){
     var i=index();
     ind.textContent=t("page").replace("{i}",i+1).replace("{n}",pages.length)+(bk&&bk.total?" · "+t("bookOf").replace("{n}",bk.total):"");
-    prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
+    prepareCard(); prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
   }
   function goTo(i,smooth){
     i=Math.max(0,Math.min(pages.length-1,i));
@@ -1149,11 +1152,134 @@ figcaption a{color:var(--mute)}
     if(!w) window.location.href="https://web.whatsapp.com/send?text="+text;
   }
   $("shareBtn").onclick=function(){ whatsApp(t("shareMsg")+" https://easylandx.github.io/fable/"); };
+  /* ---------- Share a page as a picture: photo, credit and words on one card ---------- */
+  /* A fresh cross-origin copy, so the canvas may be saved. No picture is better than no card */
+  function cardPhoto(pg){
+    var src=pg.fig.hidden?"":pg.img.getAttribute("src");
+    if(!src) return Promise.resolve(null);
+    return new Promise(function(res){
+      var done=false, timer=setTimeout(function(){ end(null); },8000);
+      function end(x){ if(done) return; done=true; clearTimeout(timer); res(x); }
+      function load(u){ var im=new Image(); im.onload=function(){ end(im); }; im.onerror=function(){ end(null); }; im.src=u; }
+      if(/^data:/.test(src)) return load(src);
+      fetch(src,{mode:"cors",cache:"reload"}).then(function(r){ if(!r.ok) throw new Error("photo"); return r.blob(); })
+        .then(function(b){ load(URL.createObjectURL(b)); }).catch(function(){ end(null); });
+    });
+  }
+  function wrapText(x,text,width){
+    var lines=[];
+    String(text).split(/\n+/).forEach(function(par){
+      var line="";
+      par=par.trim(); if(!par) return;
+      if(lines.length) lines.push("");
+      par.split(/\s+/).forEach(function(w){
+        var next=line?line+" "+w:w;
+        if(line&&x.measureText(next).width>width){ lines.push(line); line=w; } else line=next;
+      });
+      lines.push(line);
+    });
+    return lines;
+  }
+  function drawCard(pg,im){
+    var W=1080, M=64, IN=W-M*2, MAX=2300, serif='Georgia,"Times New Roman",serif', sans="Helvetica,Arial,sans-serif";
+    var c=document.createElement("canvas"), x=c.getContext("2d"); c.width=W;
+    x.font="56px "+serif;
+    var head=wrapText(x,words(pages[0]).title||t("yourStory"),IN);
+    var ph=im?Math.min(640,Math.round(IN*im.naturalHeight/im.naturalWidth)):0;
+    x.font="22px "+sans;
+    var credit=im?wrapText(x,pg.cap.textContent,IN):[];
+    var top=96+head.length*66+50+(im?ph+credit.length*30+50:0), size=36, lines, lh;
+    /* Shrink long pages a little, then trim, so the words stay readable on a phone */
+    for(;;){
+      x.font=size+"px "+serif; lines=wrapText(x,words(pg).text,IN); lh=Math.round(size*1.55);
+      if(top+lines.length*lh+120<=MAX||size<=30) break;
+      size-=2;
+    }
+    var room=Math.floor((MAX-top-120)/lh);
+    if(lines.length>room){ lines=lines.slice(0,room); lines[room-1]=(lines[room-1]||"").replace(/\s*\S*$/,"")+"…"; }
+    c.height=top+lines.length*lh+120;
+    x.fillStyle="#FFF9EC"; x.fillRect(0,0,W,c.height);
+    ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(col,i){ x.fillStyle=col; x.fillRect(0,i*14,W,14); });
+    x.textBaseline="top";
+    var y=96;
+    x.fillStyle="#1F1E1B"; x.font="56px "+serif;
+    head.forEach(function(l){ x.fillText(l,M,y); y+=66; });
+    x.fillStyle="#77746C"; x.font="24px "+sans;
+    x.fillText(t("page").replace("{i}",pages.indexOf(pg)+1).replace("{n}",pages.length),M,y+4); y+=50;
+    if(im){
+      var sc=Math.max(IN/im.naturalWidth,ph/im.naturalHeight), sw=IN/sc, sh=ph/sc;
+      x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,M,y,IN,ph); y+=ph+12;
+      x.font="22px "+sans; credit.forEach(function(l){ x.fillText(l,M,y); y+=30; }); y+=38;
+    }
+    x.fillStyle="#1F1E1B"; x.font=size+"px "+serif;
+    lines.forEach(function(l){ x.fillText(l,M,y); y+=lh; });
+    x.fillStyle="#77746C"; x.font="26px "+sans;
+    x.fillText("Fable · easylandx.github.io/fable",M,c.height-72);
+    return c;
+  }
+  function onPhone(){
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  }
+  function invite(){ return t("shareStart")+" https://easylandx.github.io/fable/"; }
+  /* The picture is made before the tap, because phones only open the share sheet straight from one */
+  function cardFor(pg){
+    var src=pg.fig.hidden?"":pg.img.getAttribute("src")||"";
+    var key=[lang,src,words(pages[0]).title,words(pg).text,pages.indexOf(pg),pages.length].join("|");
+    if(pg.card&&pg.card.key===key) return pg.card;
+    var card=pg.card={key:key,done:false};
+    card.ready=cardPhoto(pg).then(function(im){
+      var c=drawCard(pg,im);
+      function blob(type){ return new Promise(function(res){ c.toBlob(res,type,0.88); }); }
+      return Promise.all([blob("image/jpeg"),onPhone()?null:blob("image/png")]).then(function(b){
+        if(!b[0]) throw new Error("card");
+        card.jpg=b[0]; card.png=b[1]; card.name="fable-page-"+(pages.indexOf(pg)+1)+".jpg";
+        try{ card.file=new File([b[0]],card.name,{type:"image/jpeg"}); }catch(e){}
+        card.done=true;
+        if(src&&!im&&pg.card===card) pg.card=null; /* try the photo again next time */
+        return card;
+      });
+    });
+    card.ready.catch(function(){ if(pg.card===card) pg.card=null; });
+    return card;
+  }
+  var cardTimer=0;
+  function prepareCard(){
+    clearTimeout(cardTimer);
+    cardTimer=setTimeout(function(){
+      var pg=pages[index()];
+      if(pg&&hasStory()&&words(pg)) cardFor(pg);
+    },500);
+  }
+  function openWhatsApp(){
+    window.open((onPhone()?"https://wa.me/?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(invite()),"_blank");
+  }
+  /* Where a picture cannot be handed over: save it and open WhatsApp to attach it */
+  function savePicture(pg,card){
+    var a=document.createElement("a"), url=URL.createObjectURL(card.jpg);
+    a.href=url; a.download=card.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+    say(pg.info,"cardSaved"); openWhatsApp();
+  }
+  function sendCard(pg,card){
+    hush(pg.info);
+    if(onPhone()){
+      if(!card.file||!navigator.canShare||!navigator.canShare({files:[card.file]})) return savePicture(pg,card);
+      navigator.share({files:[card.file],text:invite()}).catch(function(e){
+        if(e&&e.name==="AbortError") return;
+        if(e&&e.name==="NotAllowedError") say(pg.info,"cardAgain"); else savePicture(pg,card);
+      });
+    }else if(card.png&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      navigator.clipboard.write([new ClipboardItem({"image/png":card.png})])
+        .then(function(){ say(pg.info,"cardCopied"); openWhatsApp(); })
+        .catch(function(){ savePicture(pg,card); });
+    }else savePicture(pg,card);
+  }
   function sharePage(pg){
-    var d=words(pg); if(!d) return;
-    var head=words(pages[0]).title, body=d.text;
-    if(body.length>3000) body=body.slice(0,3000).replace(/\s+\S*$/,"")+"…";
-    whatsApp("*"+head+"* · "+t("page").replace("{i}",pages.indexOf(pg)+1).replace("{n}",pages.length)+"\n\n"+body+"\n\n"+t("shareStart")+" https://easylandx.github.io/fable/");
+    if(!words(pg)) return;
+    var card=cardFor(pg);
+    if(card.done) return sendCard(pg,card);
+    say(pg.info,"cardWait");
+    card.ready.then(function(){ sendCard(pg,card); }).catch(function(){ say(pg.info,"cardFail"); });
   }
 
   /* ---------- PDF: a print layout of the book, saved from the print window ---------- */
