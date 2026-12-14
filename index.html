@@ -42,7 +42,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);
   padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .wrap{max-width:680px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px;position:sticky;top:0;z-index:30;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .topics{display:flex;flex-wrap:wrap;gap:8px;padding:2px;margin-bottom:16px}
 .topics,.pills{scrollbar-width:none}
 .topics::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
