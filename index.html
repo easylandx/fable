@@ -157,7 +157,9 @@ figcaption a{color:var(--mute)}
 .nav .btn.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:36px;height:38px;padding:0 4px;font-size:10px;line-height:11px}
 .nav .act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .act span{font-size:10px;color:inherit}
-#readBtn{--c:#6A3FB5}#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}
+#readBtn{--c:#6A3FB5}#swapBtn{--c:#1565C0}#pageBtn{--c:#1B7F3B}#pdfBtn{--c:#C62828}#bookShare{--c:#075E54}
+.nav .btn.act#bookShare{border:2px solid #D4AF37}
+.nav .act#bookShare svg{fill:currentColor;stroke:none}
 .nav .btn.act,.nav .btn.act:hover:not(:disabled){background:var(--c);border-color:var(--c);color:#fff}
 .nav .btn.act:hover:not(:disabled){filter:brightness(1.1)}
 .nav .act.searching svg{animation:p 1s infinite ease-in-out}
@@ -192,7 +194,8 @@ figcaption a{color:var(--mute)}
 }
 @media(max-width:560px){.tabbar{border-bottom:0}.tabs{flex:1 0 100%;border-bottom:1px solid var(--line)}.refresh{margin-top:4px}.topics{flex-wrap:nowrap;overflow-x:auto}.pills{max-height:190px;overflow-y:auto;padding:2px}.tabs{justify-content:space-between;gap:2px}.tab{font-size:12.5px;padding:8px 2px}}
 @media(max-width:400px){.acts{gap:6px}.acts .btn.ghost{padding:8px 10px}.nav .btn{padding:8px 5px;font-size:12.5px}}
-@media(max-width:350px){.nav{gap:2px}.nav .btn{padding:8px 3px;font-size:11px}.nav .btn.act{min-width:33px;padding:0 1px}.nav span#ind{font-size:11px}}
+@media(max-width:420px){.nav{gap:3px}.nav .btn{padding:8px 4px;font-size:12px}.nav .btn.act{min-width:34px;padding:0 1px}.nav span#ind{font-size:11px}}
+@media(max-width:350px){.nav{gap:2px}.nav .btn{padding:8px 3px;font-size:11px}.nav .btn.act{min-width:30px;padding:0}.nav span#ind{font-size:11px}}
 @media(max-width:480px){.story{padding:22px 18px 26px}.story h2{font-size:26px}.story p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -258,6 +261,7 @@ figcaption a{color:var(--mute)}
       <button class="btn ghost act" id="swapBtn" type="button" data-aria="another"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span data-k="photoShort"></span></button>
       <button class="btn ghost act" id="pageBtn" type="button" data-aria="sharePage"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg><span data-k="shareShort"></span></button>
       <button class="btn ghost act" id="pdfBtn" type="button" data-aria="pdfBtn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-k="pdfShort"></span></button>
+      <button class="btn ghost act" id="bookShare" type="button" data-aria="bookShare"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span data-k="bookShort"></span></button>
       <button class="btn ghost" id="nextPage" data-k="next">Next ›</button>
     </div>
     <div class="book" id="book" aria-live="polite"></div>
@@ -305,6 +309,7 @@ figcaption a{color:var(--mute)}
     <li><b>Listen.</b> Tap “Read” to hear the page. It turns to the following pages by itself; tap “Stop” to end.</li>
     <li><b>Swap a picture.</b> Tap “Photo” above the page to search again.</li>
     <li><b>Share a page.</b> “Share” makes a picture of the page, with its photo and text, to send on WhatsApp.</li>
+    <li><b>Send the whole book.</b> Tap “Book” (the WhatsApp icon) to make a PDF of every page. On a phone, pick WhatsApp and a chat. On a computer, the PDF downloads and WhatsApp Web opens so you can attach it.</li>
     <li><b>Keep the book.</b> Tap “PDF”, add your name if you like, and choose “Save as PDF” in the print window.</li>
   </ol>
 
@@ -329,6 +334,7 @@ figcaption a{color:var(--mute)}
     <li><b>Escucha.</b> Toca «Oír» para escuchar la página. Pasa solo a las siguientes; toca «Parar» para terminar.</li>
     <li><b>Cambia una imagen.</b> Toca «Foto» sobre la página para buscar de nuevo.</li>
     <li><b>Comparte una página.</b> «Enviar» crea una imagen de la página, con su foto y su texto, para enviarla por WhatsApp.</li>
+    <li><b>Envía el libro completo.</b> Toca «Libro» (el icono de WhatsApp) para crear un PDF con todas las páginas. En el móvil, elige WhatsApp y un chat. En el ordenador, el PDF se descarga y se abre WhatsApp Web para que lo adjuntes.</li>
     <li><b>Guarda el libro.</b> Toca «PDF», añade tu nombre si quieres y elige «Guardar como PDF» en la ventana de impresión.</li>
   </ol>
 
@@ -369,7 +375,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Your photo",
     "another": "Another photo", "searching": "Searching…", "noPhoto": "No other photo found. Try again later.", "sharePage": "Share page",
     "pdfBtn": "Save as PDF", "authorLabel": "Your name for the cover (optional)", "pdfGo": "Create PDF", "pdfHint": "In the print window, choose “Save as PDF”.", "pdfWait": "Preparing your book…", "pdfInApp": "This in-app browser may not print. If nothing happens, open Fable in Chrome or Safari and make your book there.", "by": "A story by {n}", "toBe": "To be continued", "shareStart": "Start your own story on Fable:",
-    "cardWait": "Making your picture…", "cardFail": "The picture could not be made. Try again.", "cardAgain": "Picture ready. Tap “Share page” again.", "cardCopied": "Picture copied. Paste it into your WhatsApp chat.", "cardSaved": "Picture downloaded. Attach it in WhatsApp.",
+    "cardWait": "Making your picture…", "cardFail": "The picture could not be made. Try again.", "cardAgain": "Picture ready. Tap “Share page” again.", "cardCopied": "Picture copied. Paste it into your WhatsApp chat.", "cardSaved": "Picture downloaded. Attach it in WhatsApp.", "bookShare": "Send the whole book on WhatsApp", "bookShort": "Book", "bookWait": "Making your book PDF…", "bookFail": "The PDF could not be made. Try again.", "bookAgain": "Book ready. Tap “Book” again.", "bookSaved": "Book PDF downloaded. Attach it in your WhatsApp chat.",
     "aiArt": "Illustration drawn by AI (FLUX.1 schnell)",
     "madeBy": "Created by",
     "shareLabel": "Share on WhatsApp",
@@ -423,7 +429,7 @@ figcaption a{color:var(--mute)}
     "photoBtn": "Tu foto",
     "another": "Otra foto", "searching": "Buscando…", "noPhoto": "No hay otra foto. Prueba más tarde.", "sharePage": "Compartir página",
     "pdfBtn": "Guardar en PDF", "authorLabel": "Tu nombre para la portada (opcional)", "pdfGo": "Crear PDF", "pdfHint": "En la ventana de impresión, elige «Guardar como PDF».", "pdfWait": "Preparando tu libro…", "pdfInApp": "Este navegador integrado quizá no imprima. Si no pasa nada, abre Fable en Chrome o Safari y crea allí tu libro.", "by": "Una historia de {n}", "toBe": "Continuará", "shareStart": "Empieza tu propia historia en Fable:",
-    "cardWait": "Creando tu imagen…", "cardFail": "No se pudo crear la imagen. Inténtalo otra vez.", "cardAgain": "Imagen lista. Toca «Compartir página» otra vez.", "cardCopied": "Imagen copiada. Pégala en tu chat de WhatsApp.", "cardSaved": "Imagen descargada. Adjúntala en WhatsApp.",
+    "cardWait": "Creando tu imagen…", "cardFail": "No se pudo crear la imagen. Inténtalo otra vez.", "cardAgain": "Imagen lista. Toca «Compartir página» otra vez.", "cardCopied": "Imagen copiada. Pégala en tu chat de WhatsApp.", "cardSaved": "Imagen descargada. Adjúntala en WhatsApp.", "bookShare": "Enviar el libro completo por WhatsApp", "bookShort": "Libro", "bookWait": "Creando el PDF de tu libro…", "bookFail": "No se pudo crear el PDF. Inténtalo otra vez.", "bookAgain": "Libro listo. Toca «Libro» otra vez.", "bookSaved": "PDF del libro descargado. Adjúntalo en tu chat de WhatsApp.",
     "aiArt": "Ilustración creada con IA (FLUX.1 schnell)",
     "madeBy": "Creado por",
     "shareLabel": "Compartir por WhatsApp",
@@ -838,7 +844,7 @@ figcaption a{color:var(--mute)}
     ind.textContent=(i+1)+"/"+all;
     ind.title=t("page").replace("{i}",i+1).replace("{n}",pages.length)+(bk&&bk.total?" · "+t("bookOf").replace("{n}",bk.total):"");
     var swap=$("swapBtn"); swap.disabled=!ready||!!pg.own||!!pg.swapping; swap.classList.toggle("searching",!!(pg&&pg.swapping));
-    $("pageBtn").disabled=!ready; $("readBtn").disabled=!ready&&!reading; $("pdfBtn").disabled=busy||!hasStory();
+    $("pageBtn").disabled=!ready; $("readBtn").disabled=!ready&&!reading; $("pdfBtn").disabled=busy||!hasStory(); $("bookShare").disabled=busy||!hasStory(); prepareBook();
     prepareCard(); prevB.disabled=i<=0; nextB.disabled=i>=pages.length-1&&(busy||!hasStory()||ended());
   }
   function goTo(i,smooth){
@@ -1388,6 +1394,134 @@ figcaption a{color:var(--mute)}
     notice("cardWait",true);
     card.ready.then(function(){ sendCard(pg,card); }).catch(function(){ notice("cardFail"); });
   }
+
+  /* ---------- The whole book as a PDF file, sent to WhatsApp ----------
+     Each A4 sheet is drawn on a canvas and stored in the PDF as a picture, so no library is needed */
+  var PW=1240, PH=1754, PM=110, bookFile=null, bookTimer=0;
+  function drawSheets(items,title,author){
+    var serif='Georgia,"Times New Roman",serif', sans="Helvetica,Arial,sans-serif";
+    var IN=PW-PM*2, FOOT=PH-170, sheets=[], c, x, y;
+    function sheet(){
+      c=document.createElement("canvas"); c.width=PW; c.height=PH; x=c.getContext("2d");
+      x.fillStyle="#fff"; x.fillRect(0,0,PW,PH); x.textBaseline="top"; x.textAlign="center";
+      sheets.push(c); y=PM;
+    }
+    function lines(text,font,color,lh,center){
+      x.font=font;
+      wrapText(x,text,IN).forEach(function(l){
+        if(y+lh>FOOT){ sheet(); }
+        x.font=font; x.fillStyle=color; x.textAlign=center?"center":"left";
+        x.fillText(l,center?PW/2:PM,y); y+=lh;
+      });
+    }
+    items.forEach(function(it,i){
+      sheet();
+      if(!i){
+        ["#FF6B6B","#2EC4B6","#FFD166"].forEach(function(col,k){ x.fillStyle=col; x.fillRect(PM,y+k*22,IN,14); });
+        y+=100;
+        lines(title,"64px "+serif,"#1F1E1B",76,true);
+        if(author){ y+=8; lines(t("by").replace("{n}",author),"italic 30px "+serif,"#1F1E1B",44,true); }
+        x.fillStyle="#D4AF37"; x.fillRect(PW/2-70,y+16,140,5); y+=52;
+      }
+      var im=it.im;
+      if(im){
+        var k=Math.min(IN/im.naturalWidth,(i?640:520)/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k;
+        x.drawImage(im,(PW-w)/2,y,w,h); y+=h+14;
+        lines(it.credit,"18px "+sans,"#666",26,true); y+=36;
+      }
+      lines(it.text,"31px "+serif,"#1F1E1B",51,false);
+      if(i===items.length-1){ y+=30; lines(t(ended()?"endMark":"toBe"),"italic 30px "+serif,"#1F1E1B",44,true); }
+    });
+    sheets.forEach(function(cv,i){
+      var g=cv.getContext("2d"); g.textAlign="center"; g.textBaseline="top"; g.fillStyle="#777"; g.font="22px "+sans;
+      g.fillText(String(i+1),PW/2,PH-130);
+      if(i===sheets.length-1) g.fillText("Fable · easylandx.github.io/fable",PW/2,PH-90);
+    });
+    return sheets;
+  }
+  /* A small PDF writer: one JPEG filling each A4 page */
+  function makePdf(jpgs){
+    var enc=new TextEncoder(), parts=[], size=0, at=[], n=2+jpgs.length*3, kids=[];
+    function add(v){ if(typeof v==="string") v=enc.encode(v); parts.push(v); size+=v.length||v.size; }
+    function obj(id,body){ at[id]=size; add(id+" 0 obj\n"+body+"\nendobj\n"); }
+    add("%PDF-1.4\n");
+    jpgs.forEach(function(jpg,i){
+      var page=3+i*3, content=page+1, img=page+2, draw="q 595.28 0 0 841.89 0 0 cm /I Do Q";
+      kids.push(page+" 0 R");
+      obj(page,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /I "+img+" 0 R >> >> /Contents "+content+" 0 R >>");
+      obj(content,"<< /Length "+draw.length+" >>\nstream\n"+draw+"\nendstream");
+      at[img]=size;
+      add(img+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+PW+" /Height "+PH+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.size+" >>\nstream\n");
+      add(jpg); add("\nendstream\nendobj\n");
+    });
+    obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2,"<< /Type /Pages /Count "+jpgs.length+" /Kids ["+kids.join(" ")+"] >>");
+    var xref=size, table="xref\n0 "+(n+1)+"\n0000000000 65535 f \n";
+    for(var i=1;i<=n;i++) table+=("000000000"+at[i]).slice(-10)+" 00000 n \n";
+    add(table+"trailer\n<< /Size "+(n+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+    return new Blob(parts,{type:"application/pdf"});
+  }
+  function bookName(title){
+    var s=String(title).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+    return (s||"fable-book")+".pdf";
+  }
+  /* Like the page picture, the PDF is made before the tap, so the share sheet can open from it */
+  function bookFor(){
+    var title=words(pages[0]).title||t("yourStory"), author=$("author").value.trim();
+    var key=JSON.stringify([lang,author,title,ended(),pages.map(function(pg){ return [words(pg).text,pg.fig.hidden?"":pg.img.getAttribute("src"),pg.cap.textContent]; })]);
+    if(bookFile&&bookFile.key===key) return bookFile;
+    var book=bookFile={key:key,done:false}, missed=false;
+    var items=pages.map(function(pg){
+      var m=pg.hit&&!pg.own&&pg.hit.info.extmetadata, url=m&&m.LicenseUrl&&m.LicenseUrl.value;
+      return {pg:pg,text:words(pg).text,credit:pg.cap.textContent+(/^https?:/i.test(url||"")?"\n"+url:""),wants:!pg.fig.hidden&&!!pg.img.getAttribute("src")};
+    });
+    book.ready=Promise.all(items.map(function(it){
+      return cardPhoto(it.pg).then(function(im){ it.im=im; if(it.wants&&!im) missed=true; });
+    })).then(function(){
+      var sheets=drawSheets(items,title,author);
+      return sheets.reduce(function(chain,cv){
+        return chain.then(function(list){
+          return new Promise(function(res,rej){
+            cv.toBlob(function(b){ cv.width=cv.height=0; if(!b) return rej(new Error("sheet")); list.push(b); res(list); },"image/jpeg",0.85);
+          });
+        });
+      },Promise.resolve([]));
+    }).then(function(jpgs){
+      book.blob=makePdf(jpgs); book.name=bookName(title); book.title=title;
+      try{ book.file=new File([book.blob],book.name,{type:"application/pdf"}); }catch(e){}
+      book.done=true;
+      if(missed&&bookFile===book) bookFile=null; /* try the photos again next time */
+      return book;
+    });
+    book.ready.catch(function(){ if(bookFile===book) bookFile=null; });
+    return book;
+  }
+  function prepareBook(){
+    clearTimeout(bookTimer);
+    bookTimer=setTimeout(function(){ if(!busy&&hasStory()&&pages.every(words)) bookFor(); },1500);
+  }
+  function saveBook(book){
+    var a=document.createElement("a"), url=URL.createObjectURL(book.blob);
+    a.href=url; a.download=book.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+    notice("bookSaved"); openWhatsApp();
+  }
+  function sendBook(book){
+    notice();
+    if(!onPhone()||!book.file||!navigator.canShare||!navigator.canShare({files:[book.file]})) return saveBook(book);
+    navigator.share({files:[book.file],title:book.title,text:invite()}).catch(function(e){
+      if(e&&e.name==="AbortError") return;
+      if(e&&e.name==="NotAllowedError") notice("bookAgain"); else saveBook(book);
+    });
+  }
+  $("bookShare").onclick=function(){
+    if(!hasStory()||!pages.every(words)) return;
+    var book=bookFor();
+    if(book.done) return sendBook(book);
+    notice("bookWait",true);
+    book.ready.then(function(){ sendBook(book); }).catch(function(){ notice("bookFail"); });
+  };
+  $("author").addEventListener("change",prepareBook);
 
   /* ---------- PDF: a print layout of the book, saved from the print window ---------- */
   var pdf=$("pdf"), pageTitle=document.title;
