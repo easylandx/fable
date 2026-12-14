@@ -1807,6 +1807,111 @@ figcaption a{color:var(--mute)}
   begin();
 })();
 </script>
+<style>
+.rd{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:6;margin:0 0 12px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px #0000000d;font-size:13px}
+.rd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rd-st{color:var(--mute)}.rd-earn{font-weight:700;color:#1B7A4B;font-variant-numeric:tabular-nums}
+.rd-bar{height:5px;margin-top:8px;border-radius:3px;background:var(--line);overflow:hidden}
+.rd-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.rd.ok .rd-bar i{background:#1B7A4B}.rd.ok .rd-st{color:#1B7A4B;font-weight:600}
+.rd-stats{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px;color:var(--mute)}.rd-stats b{color:var(--ink);font-weight:600}
+.rd details{margin-top:6px;color:var(--mute);line-height:1.4}.rd summary{cursor:pointer}
+</style>
+<script>
+/* Reading counter + reading verification (simulated balance) */
+(function(){
+  var NEED_RATIO=.6, WPM=238, MIN_S=8, MAX_S=60, IDLE_MS=45000, VIS=.6, MIN_WORDS=25, DAY_CAP=50, KEY="fable.read";
+  var book=document.getElementById("book"), main=document.getElementById("bookWrap");
+  if(!book||!main||!window.IntersectionObserver) return;
+  var X={
+    es:{ttl:"Lectura",wait:"Abre una página para empezar",read:"Leyendo… {a}s / {n}s",idle:"En pausa: toca o desplázate para seguir",tab:"En pausa: vuelve a esta pestaña",off:"En pausa: centra la página en pantalla",ok:"Página leída ✓ +{m}",cap:"Página leída ✓ (límite diario alcanzado)",done:"Página ya verificada ✓",today:"Hoy",bal:"Saldo",time:"Tiempo",words:"Palabras",pages:"Páginas",how:"Cómo funciona",rules:"Cada página se verifica cuando la has tenido en pantalla, con esta pestaña activa y sin inactividad, el tiempo que cuesta leerla (siempre más de 5 s: se calcula por su longitud). Cada página paga una sola vez y hay un máximo diario. El saldo es simulado: no es dinero real."},
+    en:{ttl:"Reading",wait:"Open a page to start",read:"Reading… {a}s / {n}s",idle:"Paused: tap or scroll to continue",tab:"Paused: come back to this tab",off:"Paused: bring the page into view",ok:"Page read ✓ +{m}",cap:"Page read ✓ (daily limit reached)",done:"Page already verified ✓",today:"Today",bal:"Balance",time:"Time",words:"Words",pages:"Pages",how:"How it works",rules:"A page is verified once it has been on screen, with this tab active and no inactivity, for the time it takes to read it (always more than 5 s: set by its length). Each page pays once and there is a daily maximum. The balance is simulated: not real money."}
+  };
+  function L(){ var l="";try{l=localStorage.getItem("fable.lang")||""}catch(e){} if(!X[l]) l=/^es/i.test(navigator.language||"")?"es":"en"; return X[l]; }
+  function fill(s,o){ return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]}); }
+  function day(){ return new Date().toISOString().slice(0,10); }
+  function usd(c){ return "$"+(c/100).toFixed(2); }
+  function clock(s){ s=Math.floor(s); return Math.floor(s/60)+":"+("0"+s%60).slice(-2); }
+  var D={}; try{ D=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){}
+  ["bal","s","w","p","tc","tp"].forEach(function(k){ D[k]=+D[k]||0; });
+  if(D.day!==day()){ D.day=day(); D.tc=0; D.tp=0; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} }
+
+  var API="https://fable.paniaguai.workers.dev", srv=0; /* 0 unknown, 1 server, -1 local simulation */
+  function call(o){ o.mode="read"; return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json();}).then(function(j){ if(j&&j.error==="nostore") throw 0; return j; }); }
+  function sync(j){ if(j&&j.bal!=null){ D.bal=j.bal; D.tc=j.tc; D.tp=j.tp; } }
+  function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+  call({op:"balance"}).then(function(j){ srv=1; sync(j); save(); }).catch(function(){ srv=-1; });
+
+  var box=document.createElement("section"); box.className="rd"; box.setAttribute("aria-label","Reading");
+  box.innerHTML='<div class="rd-top"><span class="rd-st" aria-live="polite"></span><span class="rd-earn"></span></div><div class="rd-bar"><i></i></div><div class="rd-stats"></div><details><summary></summary><p></p></details>';
+  main.insertBefore(box,main.firstChild);
+  var q=function(s){return box.querySelector(s)}, stEl=q(".rd-st"), earnEl=q(".rd-earn"), bar=q(".rd-bar i"), stats=q(".rd-stats"), sum=q("summary"), rules=q("details p");
+
+  var ratio=new Map(), state=new WeakMap(), last=Date.now(), lastAct=Date.now(), flashUntil=0, flashMsg="";
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ ratio.set(e.target,e.intersectionRatio); }); },{root:book,threshold:[0,.25,.6,.9,1]});
+  function watch(){ book.querySelectorAll(".page").forEach(function(p){ if(!p._rd){ p._rd=1; io.observe(p); } }); }
+  new MutationObserver(watch).observe(book,{childList:true}); watch();
+  ["pointerdown","pointermove","keydown","scroll","touchstart","wheel"].forEach(function(n){
+    addEventListener(n,function(e){ if(e.isTrusted) lastAct=Date.now(); },{passive:true,capture:true});
+  });
+  function current(){
+    var best=null,r=0; ratio.forEach(function(v,el){ if(book.contains(el)&&v>=VIS&&v>r){ best=el; r=v; } });
+    return best;
+  }
+  function wordCount(pg){ var s=pg.querySelector(".story"), t=s?s.textContent.trim():""; return t?t.split(/\s+/).length:0; }
+  function render(msg,ok,frac){
+    var l=L(); box.classList.toggle("ok",!!ok);
+    stEl.textContent=msg; bar.style.width=Math.round(frac*100)+"%";
+    earnEl.textContent=l.today+" +"+usd(D.tc)+" · "+l.bal+" "+usd(D.bal);
+    stats.innerHTML="<span>"+l.time+" <b>"+clock(D.s)+"</b></span><span>"+l.words+" <b>"+D.w.toLocaleString()+"</b></span><span>"+l.pages+" <b>"+D.p+"</b></span>";
+    sum.textContent=l.how; rules.textContent=l.rules;
+  }
+  function tick(){
+    var now=Date.now(), dt=Math.min(now-last,1000), l=L(); last=now;
+    if(day()!==D.day){ D.day=day(); D.tc=0; D.tp=0; }
+    var pg=current();
+    if(now<flashUntil) return render(flashMsg,true,1);
+    if(!pg) return render(l.wait,false,0);
+    var n=wordCount(pg), s=state.get(pg); if(!s){ s={t:0,done:false,id:uid()}; state.set(pg,s); }
+    if(n<MIN_WORDS) return render(l.wait,false,0);
+    var need=s.need||Math.round(Math.max(MIN_S,Math.min(MAX_S,n/WPM*60*NEED_RATIO)));
+    var useSrv=srv!==-1&&!s.local;
+    if(useSrv&&!s.started&&srv===1){
+      s.started=true;
+      call({op:"start",page:s.id,words:n}).then(function(j){ if(j&&j.need) s.need=j.need; if(j&&j.done) s.done=true; sync(j); }).catch(function(){ s.local=true; });
+    }
+    if(useSrv&&srv===0) return render(l.wait,false,0);
+    if(s.hold>now) return render(fill(l.read,{a:need,n:need}),false,1);
+    if(s.done) return render(l.done,true,1);
+    var talking=window.speechSynthesis&&speechSynthesis.speaking;
+    if(document.hidden||!document.hasFocus()) return render(l.tab,false,s.t/1000/need);
+    if(now-lastAct>IDLE_MS&&!talking) return render(l.idle,false,s.t/1000/need);
+    s.t+=dt; D.s+=dt/1000;
+    if(s.t>=need*1000){
+      s.done=true;
+      if(!useSrv){
+        D.p++; D.w+=n;
+        var cents=Math.max(1,Math.min(5,Math.round(n/60))), pay=Math.max(0,Math.min(cents,DAY_CAP-D.tc));
+        D.bal+=pay; D.tc+=pay; D.tp++; save();
+        flashMsg=pay?fill(l.ok,{m:usd(pay)}):l.cap; flashUntil=now+2500;
+        return render(flashMsg,true,1);
+      }
+      call({op:"claim",page:s.id,words:n}).then(function(j){
+        var m=L();
+        if(j&&j.ok){ sync(j); D.p++; D.w+=n; save(); flashMsg=j.paid?fill(m.ok,{m:usd(j.paid)}):m.cap; flashUntil=Date.now()+2500; }
+        else if(j&&j.error==="early"){ s.done=false; s.t=need*1000-1; s.hold=Date.now()+(j.wait||1000)+300; }
+        else { s.done=false; s.t=0; s.started=false; }
+      }).catch(function(){ s.done=false; s.t=need*1000-1; s.hold=Date.now()+3000; });
+      return render(fill(l.read,{a:need,n:need}),false,1);
+    }
+    render(fill(l.read,{a:Math.floor(s.t/1000),n:need}),false,s.t/1000/need);
+  }
+  setInterval(tick,250); setInterval(save,5000);
+  addEventListener("pagehide",save); document.addEventListener("visibilitychange",function(){ if(document.hidden) save(); });
+  tick();
+})();
+</script>
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
