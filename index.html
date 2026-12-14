@@ -46,6 +46,7 @@ h1{margin:0;font:600 26px/1.1 var(--ui);letter-spacing:-.02em}
 .page article{overflow:hidden}
 figure{margin:0;border-bottom:1px solid var(--line);background:var(--bg)}
 figure img{display:block;width:100%;max-height:300px;object-fit:cover}
+figure.art img{max-height:420px}
 figcaption{padding:8px 16px;font-size:12px;color:var(--mute)}
 figcaption a{color:var(--mute)}
 .story{padding:26px 22px 32px}
@@ -208,7 +209,7 @@ figcaption a{color:var(--mute)}
 
   <h3>How it works</h3>
   <p><b>Subjects</b> come from 288 ideas in 12 topics, picked at random, with fresh ones first.</p>
-  <p><b>Photos</b> come from Wikimedia Commons, with credit under each one.</p>
+  <p><b>Pictures</b> are drawn by AI (FLUX.1 schnell on Cloudflare Workers AI) in one soft ink-and-watercolour style. Your own photo and the opening photo stay as photos. If a drawing can’t be made, a close-match photo from Wikimedia Commons is used instead, with credit under it.</p>
   <p><b>Words</b> are written by AI: Llama models running on Cloudflare Workers AI. It works from the latest part of the story, so remind it of earlier details when they matter.</p>
   <p><b>Your uploads</b> are sent to Fable’s Cloudflare service, where a vision AI reads them to shape the story.</p>
   <p><b>Memory:</b> this browser remembers your language, topic and the photos you have seen. Each story lasts until you reload or start another.</p>
@@ -228,7 +229,7 @@ figcaption a{color:var(--mute)}
 
   <h3>Cómo funciona</h3>
   <p><b>Los temas</b> salen de 288 ideas en 12 categorías, al azar y primero las nuevas.</p>
-  <p><b>Las fotos</b> vienen de Wikimedia Commons, con su autor debajo. Las búsquedas se hacen en inglés para encontrar más.</p>
+  <p><b>Las imágenes</b> las dibuja una IA (FLUX.1 schnell en Cloudflare Workers AI) con un mismo estilo de tinta y acuarela. Tu foto y la foto de apertura se quedan como fotos. Si no se puede dibujar, se usa la foto más parecida de Wikimedia Commons, con su autor debajo.</p>
   <p><b>Los textos</b> los escribe una IA (modelos Llama) en Cloudflare Workers AI. Trabaja con la parte más reciente de la historia, así que recuérdale los detalles anteriores cuando importen.</p>
   <p><b>Tus fotos</b> se envían al servicio de Fable en Cloudflare, donde una IA las lee para dar forma a la historia.</p>
   <p><b>Memoria:</b> este navegador recuerda tu idioma, tu tema y las fotos que has visto. Cada historia dura hasta que recargues la página o empieces otra.</p>
@@ -261,6 +262,7 @@ figcaption a{color:var(--mute)}
   var T = {
    "en": {
     "photoBtn": "Your photo",
+    "aiArt": "Illustration drawn by AI (FLUX.1 schnell)",
     "newStory": "New story",
     "language": "Language",
     "helpLabel": "Help and how Fable works",
@@ -305,6 +307,7 @@ figcaption a{color:var(--mute)}
    },
    "es": {
     "photoBtn": "Tu foto",
+    "aiArt": "Ilustración creada con IA (FLUX.1 schnell)",
     "newStory": "Nueva historia",
     "language": "Idioma",
     "helpLabel": "Ayuda y cómo funciona Fable",
@@ -554,7 +557,7 @@ figcaption a{color:var(--mute)}
         open.push({src:src,info:ii,fileTitle:item.title||"",key:key});
       });
       var unseen=open.filter(function(h){return seenPhotos.indexOf(h.key)<0;});
-      var from=(unseen.length?unseen:open).slice(0,15);
+      var from=(unseen.length?unseen:open).slice(0,3);
       return from.length?pickOne(from):null;
     });
   }
@@ -580,18 +583,62 @@ figcaption a{color:var(--mute)}
       return hit;
     }).catch(function(){ return null; });
   }
-  /* Try each query in turn until one yields an unused photo */
+  /* ---------- AI illustrations (FLUX.1 schnell through the Worker), photos as backup ---------- */
+  var ART_STYLE="Soft ink and watercolour storybook illustration, gentle muted colours, warm natural light, hand-drawn linework, painterly paper texture. No text, no letters, no captions.";
+  var ART_DAILY=14, artOff=false, artFails=0; /* per-browser daily limit protects the free allowance */
+  function today(){ return new Date().toISOString().slice(0,10); }
+  function artLeft(){
+    try{ var v=JSON.parse(localStorage.getItem("fable.art")); return v&&v.day===today()?Math.max(0,ART_DAILY-v.n):ART_DAILY; }
+    catch(e){ return ART_DAILY; }
+  }
+  function artSpend(){
+    try{ var v=JSON.parse(localStorage.getItem("fable.art")); var n=v&&v.day===today()?v.n:0; localStorage.setItem("fable.art",JSON.stringify({day:today(),n:n+1})); }catch(e){}
+  }
+  function clip(x,n){ return String(x||"").replace(/\s+/g," ").trim().slice(0,n); }
+  /* Same style line and the same short description of the story on every page keep the book consistent */
+  function artPrompt(pg,q){
+    var d=words(pg)||{}, first=pages[0]&&words(pages[0]);
+    var who=bk&&bk.plot?clip(bk.plot,260):(first?clip((first.title?first.title+". ":"")+first.text,260):"");
+    return ART_STYLE+" The scene: "+(q?q+". ":"")+clip(d.text,340)+
+      (who&&pages[0]!==pg?" Keep the same characters, clothes and setting as in this story: "+who:"");
+  }
+  function drawArt(pg,q,id){
+    if(artOff||artLeft()<1) return Promise.resolve(false);
+    artSpend();
+    return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mode:"image",prompt:artPrompt(pg,q),seed:Math.floor(Math.random()*1000000)})})
+      .then(function(r){ if(r.status===429) artOff=true; if(!r.ok) throw new Error("status "+r.status); return r.json(); })
+      .then(function(j){
+        if(!j||!j.image) throw new Error("no image");
+        artFails=0;
+        if(id!==runId) return true;
+        pg.ai=true; pg.hit=null; pg.fig.className="art";
+        pg.img.onload=function(){ pg.fig.hidden=false; };
+        pg.img.onerror=function(){ pg.fig.hidden=true; };
+        pg.img.alt=clip(words(pg)&&words(pg).text,140);
+        pg.img.src="data:image/jpeg;base64,"+j.image;
+        renderCaption(pg);
+        return true;
+      })
+      .catch(function(){ if(++artFails>=2) artOff=true; return false; });
+  }
   function illustrate(pg,queries,id){
+    var q=queries.filter(Boolean)[0]||"";
+    drawArt(pg,q,id).then(function(ok){ if(!ok&&id===runId) photoSearch(pg,queries,id); });
+  }
+  /* Backup: try each query in turn until one yields an unused photo */
+  function photoSearch(pg,queries,id){
     var q=queries.shift();
     if(q===undefined) return;
-    if(!q) return illustrate(pg,queries,id);
+    if(!q) return photoSearch(pg,queries,id);
     findImage(q).then(function(h){
       if(id!==runId) return;
-      if(h) fillFigure(pg,h,q); else illustrate(pg,queries,id);
+      if(h) fillFigure(pg,h,q); else photoSearch(pg,queries,id);
     });
   }
   function renderCaption(pg){
     if(pg.own){ pg.cap.textContent=t("yourPhoto"); pg.img.alt=t("yourPhoto"); return; }
+    if(pg.ai){ pg.cap.textContent=t("aiArt"); return; }
     if(!pg.hit) return;
     var m=pg.hit.info.extmetadata||{};
     var artist=plain(m.Artist&&m.Artist.value)||t("contributor");
@@ -803,7 +850,7 @@ figcaption a{color:var(--mute)}
         setOpening(pg,d,l); render(pg);
         status.hidden=true; bookWrap.hidden=false; nextCard.hidden=false; noteRow.hidden=true;
         if(hit) fillFigure(pg,hit,seed);
-        else if(d.imageQuery) findImage(d.imageQuery).then(function(h){ if(id===runId) fillFigure(pg,h,d.imageQuery); });
+        else illustrate(pg,[d.imageQuery,seed],id);
         goTo(0,false); updateNav(); renderTabs(); renderPills();
         window.scrollTo({top:0});
       });
